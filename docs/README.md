@@ -24,7 +24,7 @@ You can change all of this later on the **Family** page, or run setup again from
 
 ## The app bar
 
-Next to the Plan, Library, Family and History tabs, from left to right: **Download** (an arrow into a tray), **Undo | Redo** (one button with two halves), **Settings** (the gear; themes are there too), **Print**, the **notepad** and **Help** (the in-app guide). An **AI debug** tag is added at the end while that mode is on. Point at an icon to see what it does.
+Next to the Plan, Library, Family and History tabs, the buttons come in two groups. First **Undo | Redo** (one button with two halves), the **notepad** and **Print**; then **Download** (an arrow into a tray), **Settings** (the gear; themes are there too) and **Help** (the in-app guide). While AI debug mode is on, an **AI debug** tag sits just left of Download, as does the "Not downloaded in N days" note when it shows. Point at an icon to see what it does.
 
 ## The Plan page
 
@@ -132,7 +132,7 @@ A **data file** is a `.json` copy you download. It's your backup, and it's how y
 
 - **Download data file** (Settings → Your data, the download arrow in the app bar, or Ctrl/Cmd+S) saves `eat-at-home-YYYY-MM-DD.json` with today's date. Your browser puts it in Downloads; move it wherever you keep backups. The `data` folder next to the app is a good place (anything in there is ignored by git).
 - **Open data file…** (Settings → Your data, or the first step of setup) replaces what's in this browser with the file. If you have changes you haven't downloaded, it asks first.
-- The app bar's download button says where you stand when you point at it: "Download data file — last downloaded *date*", "— changes since your last download" or "— not downloaded yet". A coral dot on it means there are changes you haven't downloaded (the notepad's dot is a different color). If you have changes and the last download was a week or more ago, or there hasn't been one, a short note next to it says so ("Not downloaded in 9 days") until you download.
+- The app bar's download button says where you stand when you point at it: "Download data file — last downloaded *date*", "— changes since your last download" or "— not downloaded yet". A coral dot on it means there are changes you haven't downloaded (the notepad's dot is a different color). If you have changes and the last download was a week or more ago, or there hasn't been one, a short note just left of it says so ("Not downloaded in 9 days") until you download.
 
 If you clear the browser's site data (or use a different browser), the browser copy is gone: open your latest download to get it back.
 

@@ -14,7 +14,7 @@ const SECTIONS=[
 ['start','Getting started',`
 <p>The first time you open Eat At Home, a short setup asks who eats at home, how you cook, any family rules and the dinners you already make. Everything is optional except at least one person, and you can change it all later on the <b>Family</b> page or with <b>Run setup again</b> in <b>Settings</b>.</p>
 <h4>The app bar</h4>
-<p>Next to Plan, Library, Family and History, from left to right: <b>Download</b> (the arrow into a tray), <b>Undo | Redo</b>, <b>Settings</b> (the gear: themes live there too), <b>Print</b>, the <b>notepad</b> and <b>Help</b> (this guide). Point at a button to see what it does.</p>
+<p>Next to Plan, Library, Family and History, the buttons come in two groups. For working on the plan: <b>Undo | Redo</b>, the <b>notepad</b> and <b>Print</b>. Then <b>Download</b> (the arrow into a tray), <b>Settings</b> (the gear: themes live there too) and <b>Help</b> (this guide). Point at a button to see what it does.</p>
 <h4>Adding a Claude key</h4>
 <p>With a Claude API key, Claude plans your weeks and suggests new dishes. To add one:</p>
 <ol>
