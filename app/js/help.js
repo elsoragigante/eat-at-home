@@ -94,7 +94,10 @@ const SECTIONS=[
 </ul>`],
 
 ['history','History',`
-<p><b>History</b> shows past weeks and how many meals you ate at home in the last 30 days. Every meal counts as eaten at home unless you say otherwise: click a meal to switch it between <b>Home</b> and <b>Out</b>. Days you marked away count as out.</p>`],
+<p><b>History</b> shows past weeks and how many meals you ate at home in the last 30 days. Every meal counts as eaten at home unless you say otherwise: click a meal to switch it between <b>Home</b> and <b>Out</b>. Days you marked away count as out.</p>
+<h4>Hiding the tab</h4>
+<p>If you don’t track eating out, untick <b>Settings → Show History tab</b> (it’s on by default). That only hides the tab: weeks and Home/Out marks are kept, and the fridge sheet and planner still use them. Tick it again and everything is back. While History is hidden there’s no place to mark meals as eaten out.</p>
+<p>The choice is saved with your other settings, so it goes along in your data file.</p>`],
 
 ['print','Printing the fridge sheet',`
 <p><b>Print</b> (top right) shows the week as it will print: one landscape page in black and white, made to be read from across the kitchen. Click <b>Print</b> in the preview to print it.</p>
@@ -118,6 +121,17 @@ const SECTIONS=[
 ['undo','Undo and redo',`
 <p>The curved-arrow buttons in the app bar undo and redo changes to plans, the library and the Family page. Keyboard: <b>⌘Z</b> to undo and <b>⇧⌘Z</b> to redo (on Windows, <b>Ctrl+Z</b> and <b>Ctrl+Y</b>).</p>
 <p>While you’re typing in a field, those keys undo your typing; click outside the field to undo the whole edit. The last 50 steps are kept until you reload. Theme changes aren’t undone.</p>`],
+
+['advanced','Advanced settings',`
+<h4>AI debug mode</h4>
+<p>Turn on <b>Settings → Advanced → AI debug mode</b> to see exactly what would be shared with Claude. It’s off by default. It’s a good way to look before you add a key.</p>
+<p>While it’s on, <b>Generate week</b>, <b>Regenerate</b>, <b>More ideas</b> and new-dish suggestions stop just before sending and show the request: the address, the model, the header names (your key only as <b>[hidden]</b>), the whole message and roughly how big it is.</p>
+<ul>
+<li><b>Copy</b> copies the request body.</li>
+<li><b>Cancel</b> sends nothing and changes nothing.</li>
+<li><b>Send anyway</b> sends that request and carries on as usual. Without a key it’s greyed out.</li>
+</ul>
+<p>An <b>AI debug</b> tag in the app bar reminds you it’s on; click it to open Settings. The setting stays in this browser only and is never put in your data file.</p>`],
 
 ['faq','Questions',`
 <h4>Generate isn’t using Claude</h4>

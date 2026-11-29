@@ -3,10 +3,14 @@
 const E=window.EAH;
 const {RATE_LABEL,DOW,DOWL,THEMES,I,esc,addDays,today,fmtDate,defaultWeekId,fmtRange,dayLabel,S,main,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,labelsOf,allLabels,okThisWeek,justMe,favCount,disp,lastCooked,lastFor,weight,bk,getWeek,resolveLunch,hasDinners,weekRel,people,cook,cookOnlyLunch,breakfastPeople,isFamilyFav,weekShape,variationsOf,dinnerVariation,dinnerTitle,ideaTitle,weekOf,lsGet}=E;
 /* ---------- render ---------- */
+// settings.showHistory: only an explicit false hides the tab (older data files don't have it).
+function historyShown(){return S.settings.showHistory!==false;}
 function render(){
+  if(S.view==='history'&&!historyShown())S.view='plan';   // turned off, or undone/opened while on it
   const a=document.activeElement;const fid=a&&a.id&&main.contains(a)?a.id:null;
   let sel=null;try{if(fid&&a.selectionStart!=null)sel=[a.selectionStart,a.selectionEnd];}catch(e){}
-  document.querySelectorAll('.nav button').forEach(b=>{const on=b.dataset.view===S.view;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');});
+  document.querySelectorAll('.nav button').forEach(b=>{const on=b.dataset.view===S.view;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');if(b.dataset.view==='history')b.hidden=!historyShown();});
+  document.getElementById('dbg-flag').hidden=!S.aiDebug;
   document.getElementById('settings-btn').classList.toggle('on',S.view==='settings');
   document.body.classList.toggle('wizard',S.view==='wizard');
   let html='';
@@ -249,7 +253,11 @@ function viewSettings(){
   h+=`<section class="panel card"><h2>How weeks get planned</h2><div style="display:flex;flex-direction:column;gap:8px">${modes.map(([v,t,dsc])=>`<label class="mode ${m===v?'on':''}"><input type="radio" name="gm" data-change="genMode" value="${v}" ${m===v?'checked':''}><div><b>${t}</b><span>${dsc}</span></div></label>`).join('')}</div>
   ${keyStatus(m)}</section>`;
   h+=`<section class="panel card"><h2>Theme</h2><div style="display:flex;flex-wrap:wrap;gap:8px">${THEMES.map(t=>`<button class="btn-ghost" data-act="theme" data-id="${t.id}" aria-pressed="${S.settings.theme===t.id}" style="${S.settings.theme===t.id?'border-color:var(--accent);background:var(--soft)':''}"><span class="chip"><span style="flex:1;background:${t.c1}"></span><span style="flex:1;background:${t.c2}"></span></span>${esc(t.name)}</button>`).join('')}</div></section>`;
+  h+=`<section class="panel card"><h2>History</h2><div class="checks"><label><input type="checkbox" id="set-history" data-change="showHistory" ${historyShown()?'checked':''}> Show History tab</label></div>
+  <p>Turn this off if you don’t track eating out. It only hides the tab, so nothing is deleted, but there’s then no place to mark meals as eaten out.</p></section>`;
   h+=dataCard();
+  h+=`<section class="panel card"><h2>Advanced</h2><div class="checks"><label><input type="checkbox" id="set-dbg" data-change="aiDebug" ${S.aiDebug?'checked':''}> AI debug mode</label></div>
+  <p>Show the exact request before anything is sent to Claude.</p></section>`;
   return h;
 }
 

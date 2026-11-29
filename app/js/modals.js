@@ -86,6 +86,8 @@ function openDishForm(d,link,back){
   S.modal={type:'dish',draft:base,isNew:!d||!d.id||!S.dishes[d.id],link:link||null,back:back||null,err:'',confirmDel:false};renderModal(true);
 }
 function renderModal(first){
+  // The debug popup closed or replaced any other way than Send anyway counts as Cancel.
+  if(aiPending&&S.modal!==aiPending){const p=aiPending;aiPending=null;p.answer(false);}
   const m=S.modal;if(!m){modalLayer.classList.remove('open');modalLayer.innerHTML='';return;}
   modalLayer.classList.add('open');
   if(m.type==='dish'){
@@ -124,6 +126,9 @@ function renderModal(first){
     const h=mealHtml(m);if(!h){S.modal=null;renderModal();return;}
     modalLayer.innerHTML=h;
     if(first){const b=document.getElementById('meal-x');b&&b.focus();}
+  }else if(m.type==='aidebug'){
+    modalLayer.innerHTML=aiDebugHtml(m);
+    if(first){const b=document.getElementById('dbg-cancel');b&&b.focus();}
   }else if(m.type==='help'){
     modalLayer.innerHTML=E.helpHtml();
     if(first){const b=document.getElementById('help-x');b&&b.focus();}
@@ -141,6 +146,36 @@ function closeModal(){const m=S.modal;S.modal=null;
   renderModal();if(m&&m.type==='confirm'&&!m.done&&m.onNo)m.onNo();
   if(m&&m.type==='help'){const b=document.getElementById('help-btn');b&&b.focus({preventScroll:true});}
   if(m&&m.type==='meal'&&S.view==='plan'&&S.weekId===m.week){const c=document.getElementById('mo-'+m.i);c&&c.focus({preventScroll:true});}}
+
+/* ---------- AI debug mode: the request, shown before anything is sent ----------
+   Built only from claude.js's preview (the body and the headers without the key). Resolves true for
+   Send anyway; Cancel, ×, Esc, a click outside or Stop resolve false. */
+let aiPending=null;
+function aiDebugAsk(req,title,signal){
+  E.closePop();
+  return new Promise(resolve=>{
+    const m={type:'aidebug',title,req,pretty:JSON.stringify(JSON.parse(req.body),null,2),answer:resolve};
+    S.modal=m;renderModal(true);aiPending=m;
+    if(signal)signal.addEventListener('abort',()=>{if(S.modal===m)closeModal();},{once:true});
+  });
+}
+function aiDebugHtml(m){const q=m.req;const n=q.body.length;
+  return `<div class="modal wide dbg-modal" role="dialog" aria-modal="true" aria-labelledby="mh"><div class="modal-h"><div class="md-head"><span class="eyebrow">AI debug · nothing sent yet</span><h2 id="mh">${esc(m.title)}</h2></div><button class="ibtn" data-act="modalClose" aria-label="Close">${I.x}</button></div>
+  <div class="modal-b">
+    <dl class="dbg-facts"><dt>Endpoint</dt><dd>POST ${esc(q.endpoint)}</dd><dt>Model</dt><dd>${esc(q.model)}</dd><dt>Headers</dt><dd>${q.headers.map(([k,v])=>`<div>${esc(k)}: ${esc(v)}</div>`).join('')}</dd></dl>
+    <div class="field"><span class="lab" id="dbg-lab">Request body</span><pre class="dbg-body" id="dbg-body" tabindex="0" aria-labelledby="dbg-lab">${esc(m.pretty)}</pre>
+    <span class="hint">About ${n.toLocaleString('en-US')} characters, roughly ${Math.ceil(n/4).toLocaleString('en-US')} tokens.</span></div>
+  </div>
+  <div class="modal-f"><button class="btn-ghost" id="dbg-copy" data-act="aiCopy">Copy</button><div class="r">${q.hasKey?'':'<span class="hint dbg-nokey" id="dbg-nokey">No Claude key set</span>'}<button class="btn-primary" id="dbg-cancel" data-act="modalClose">Cancel</button><button class="btn-ghost" id="dbg-send" data-act="aiSend" ${q.hasKey?'':'disabled aria-describedby="dbg-nokey"'}>Send anyway</button></div></div></div>`;
+}
+function aiDebugSend(){const m=aiPending;if(!m||S.modal!==m||!m.req.hasKey)return;aiPending=null;closeModal();m.answer(true);}
+// The clipboard API, or (if the browser refuses it from file://) a hidden text box and the copy command.
+function aiDebugCopy(){const m=S.modal;if(!m||m.type!=='aidebug')return;
+  const done=ok=>toast(ok?'Copied':'Couldn’t copy. Select the text and copy it instead.');
+  const old=()=>{const t=document.createElement('textarea');t.value=m.pretty;t.className='sr';t.setAttribute('readonly','');modalLayer.appendChild(t);t.select();
+    let ok=false;try{ok=document.execCommand('copy');}catch(e){}t.remove();const b=document.getElementById('dbg-copy');b&&b.focus({preventScroll:true});done(ok);};
+  if(navigator.clipboard&&navigator.clipboard.writeText)navigator.clipboard.writeText(m.pretty).then(()=>done(true),old);else old();
+}
 
 /* ---------- meal details (a planned dinner) ----------
    View-only: opening and closing it changes nothing. Edit opens the dish form and comes back here. */
@@ -320,5 +355,5 @@ function sheetBody(w){
   <div class="sh-c sh-lab">Dinner</div>${rows.map(r=>`<div class="sh-c sh-din${r.din.dish?'':' sh-plain'}">${r.din.name?`<div class="sh-name">${esc(r.din.name)}</div>`:''}${r.din.time?`<div class="sh-time">${esc(r.din.time)}</div>`:''}${r.din.src?`<div class="sh-src">${esc(r.din.src)}</div>`:''}${r.din.note?`<div class="sh-time">${esc(r.din.note)}</div>`:''}</div>`).join('')}</div>
   ${items.length||last.length?`<div class="sh-foot">${items.length?`<ul class="sh-notes">${items.join('')}</ul>`:'<span></span>'}${last.length?`<div class="sh-last"><div class="sh-last-h">Last week</div>${last.map(x=>`<div class="sh-last-i">${esc(x.day)} · ${esc(x.name)}</div>`).join('')}</div>`:''}</div>`:''}</div>`;
 }
-Object.assign(E,{variationsField,draftVariations,openMerge,mergeItems,mergeInfo,mergeHtml,mergeRefresh,mergeDo,SRC_KINDS,srcRow,recipeRow,addPendingBook,recipeField,normalizeUrl,draftSources,openDishForm,renderModal,closeModal,confirmBox,addPendingLabels,renderLists,eachWeekSkip,renameIn,listSave,saveDishForm,effortMinutes,dinnerMinutes,clockText,timeLine,sheetRows,lastWeekDinners,sheetBody,openMeal,mealHtml,mealEdit});
+Object.assign(E,{variationsField,draftVariations,openMerge,mergeItems,mergeInfo,mergeHtml,mergeRefresh,mergeDo,SRC_KINDS,srcRow,recipeRow,addPendingBook,recipeField,normalizeUrl,draftSources,openDishForm,renderModal,closeModal,confirmBox,addPendingLabels,renderLists,eachWeekSkip,renameIn,listSave,saveDishForm,effortMinutes,dinnerMinutes,clockText,timeLine,sheetRows,lastWeekDinners,sheetBody,openMeal,mealHtml,mealEdit,aiDebugAsk,aiDebugSend,aiDebugCopy});
 })();

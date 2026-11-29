@@ -42,6 +42,7 @@ h1,h2,h3{text-wrap:balance}
 .undo-btns{display:flex;gap:4px}
 .undo-btns[hidden]{display:none}
 .barbtn.ibar{padding:9px 11px}
+.barbtn.dbg-flag,.barbtn.dbg-flag:hover{background:var(--newBg);color:var(--newText);border-color:var(--newBorder);font-size:13px;min-height:36px;padding:6px 12px}
 .barbtn:disabled{opacity:.4;cursor:default}
 .barbtn:disabled:hover{background:transparent}
 
@@ -326,6 +327,14 @@ main.wrap{padding-block:22px 48px;display:flex;flex-direction:column;gap:18px}
 .prate{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;padding:6px 0}
 .prate b{font-size:14px;font-weight:600}
 .err{color:var(--danger);font-size:13px;margin:0}
+
+/* AI debug popup */
+.dbg-facts{display:grid;grid-template-columns:90px minmax(0,1fr);gap:4px 12px;margin:0}
+.dbg-facts dt{font-size:12px;font-weight:600;color:var(--muted)}
+.dbg-facts dd{margin:0;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;overflow-wrap:anywhere}
+.dbg-body{margin:0;max-height:44vh;overflow:auto;border:1px solid var(--line);border-radius:9px;background:var(--soft);padding:10px 12px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.dbg-modal .modal-f .r{align-items:center}
+.dbg-modal button:disabled{opacity:.45;cursor:default}
 
 /* Fridge sheet preview */
 .sheet-wrap{overflow-x:auto;border:1px solid var(--line);border-radius:10px;background:#FFFFFF;padding:16px}

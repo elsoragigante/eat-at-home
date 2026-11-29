@@ -31,6 +31,12 @@ The Plan page opens on this week (weeks start Sunday). The arrows move a week at
 - **Plan options** holds this week's notes for the planner, **Leftovers nights − / +**, new-recipe mode, labels to skip this week and the count of family rules applied (click it for the Family page). A dot on the button means this week has notes.
 - **Other ideas** starts folded to one row with a count; click it to show the ideas and **More ideas**. This browser remembers whether you left it open.
 
+## History, and hiding it
+
+**History** shows past weeks and how many meals you ate at home in the last 30 days. Every meal counts as eaten at home unless you click it to mark it **Out**.
+
+If you don't track eating out, untick **Settings → Show History tab** (on by default). That only hides the tab: weeks and Home/Out marks are kept, and the fridge sheet's Last week list and the planner's "recently had" rules work as before. Tick it again and everything is back. While History is hidden there's no place to mark meals as eaten out. The choice is saved with your other settings and travels in your data file.
+
 ## The fridge sheet
 
 **Print** (top right) shows the week as it will print: one landscape page in black and white, meant to be read at a glance from across the kitchen.
@@ -100,6 +106,18 @@ With a Claude API key, Claude plans your weeks and suggests new dishes. Without 
 The key lives only in `app/config.js` on your computer. It is never put in your data file or the browser's storage. `app/config.js` is ignored by git.
 
 Cost: a week's plan is one request of a few thousand tokens. See [pricing](https://platform.claude.com/docs/en/about-claude/pricing).
+
+## Advanced: AI debug mode
+
+**Settings → Advanced → AI debug mode** (off by default) shows the exact request before anything is sent to Claude. It's useful for seeing what's shared with Claude before you add a key.
+
+While it's on, **Generate week**, **Regenerate**, **More ideas** and new-dish suggestions stop just before sending and open a popup with the address, the model, the header names (the API key only as `[hidden]`), the full request body and its approximate size.
+
+- **Copy** copies the JSON body.
+- **Cancel** (the default) sends nothing and changes nothing: no fallback plan, no undo step.
+- **Send anyway** sends that request and carries on as if debug mode were off. Without a key it's disabled.
+
+An **AI debug** tag in the app bar shows that it's on; click it for Settings. The setting is kept in this browser only. It's never in your data file, and Start over leaves it as it is.
 
 ## Your data
 

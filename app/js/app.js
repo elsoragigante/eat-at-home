@@ -91,6 +91,8 @@ const A={
   fridge:()=>{closePop();S.modal={type:'fridge',err:''};renderModal(true);},
   printSheet:()=>{const w=getWeek(S.weekId);document.getElementById('print-area').innerHTML=sheetBody(w);window.print();},
   modalClose:()=>closeModal(),
+  aiCopy:()=>E.aiDebugCopy(),
+  aiSend:()=>E.aiDebugSend(),
   confirmYes:()=>{const m=S.modal;if(!m)return;m.done=true;closeModal();m.onYes&&m.onYes();},
   fileOpen:()=>E.openFile(),
   wzRerun:()=>E.startWizard(true),
@@ -161,6 +163,8 @@ document.addEventListener('input',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.change==='genMode'){S.settings.genMode=t.value;saveSettings();render();return;}
+  if(t.dataset.change==='showHistory'){S.settings.showHistory=t.checked;saveSettings();render();return;}
+  if(t.dataset.change==='aiDebug'){E.setAiDebug(t.checked);render();return;}   // this browser only: not a data change
   if(t.dataset.pchange){const p=personById(t.dataset.pid);if(!p)return;const k=t.dataset.pchange;
     if(k==='cook')people().forEach(x=>{x.isCook=x.id===p.id;});else p[k]=t.checked;
     S.drafts={};saveSettings();render();return;}

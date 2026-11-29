@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {DOWL,clone,addDays,daysBetween,fmtDate,fmtRange,S,dishList,r,forDinner,noOnes,eligibleDinner,cuisineList,labelsOf,allLabels,skipSet,okThisWeek,snap,disp,lastCooked,lastFor,weight,pickWeighted,getWeek,mutateWeek,people,weekShape,DEFAULT_CUISINES,variationsOf,dinnerTitle}=E;
+const {DOWL,clone,addDays,daysBetween,fmtDate,fmtRange,S,dishList,r,forDinner,noOnes,eligibleDinner,cuisineList,labelsOf,allLabels,skipSet,okThisWeek,snap,disp,lastCooked,lastFor,weight,pickWeighted,getWeek,mutateWeek,people,weekShape,DEFAULT_CUISINES,variationsOf,dinnerTitle,hasDinners}=E;
 /* ---------- generation ---------- */
 // Everything Claude is told about the family comes from settings: people, cooking, cuisines, rules.
 function cookTime(){return String((S.settings.cooking&&S.settings.cooking.cookTime)||'').trim();}
@@ -64,7 +64,7 @@ function weightedPlan(w,targets,skip){
   const rest=pool.filter(d=>!used.has(d.id)).sort((a,b)=>weight(b,lc,w.id)-weight(a,lc,w.id)).slice(0,5).map(d=>Object.assign(snap(d),{isNew:false}));
   return {dinners,ideas:rest};
 }
-async function aiPlan(w,targets,newDays,signal){
+async function aiPlan(w,targets,newDays,signal,title){
   const ref=w.id;const lib=libraryForAI(w);
   const excluded=dishList().filter(d=>forDinner(d)&&noOnes(d).length).map(d=>d.name+' ('+noOnes(d).map(p=>p.name).join(', ')+' won’t eat)');
   const fixed=w.days.map((d,i)=>{if(targets.includes(i))return null;const dn=d.dinner;const what=d.away?'away all day':dn.kind==='leftovers'?'leftovers night':dn.kind==='out'?'eating out':dn.kind==='dish'&&dn.dish?dinnerTitle(dn)+' (locked)':'nothing';return DOWL[i]+': '+what;}).filter(Boolean);
@@ -100,7 +100,7 @@ Also suggest 6 alternates the cook could swap in ("ideas"): about half from the 
 Some library dishes list "variations": versions of that dish the family has made. For a library dinner you may set variationId to one of that dish's own variation ids, or null for no particular version. Never invent a variation; new dishes and ideas use null.
 Field rules: for library dishes copy libraryId and name exactly. leftovers is "asis" when it reheats well as lunch as it is (soups, stews, chili, saucy dishes), "transform" when the leftovers become a different quick lunch (name 1 or 2 in "becomes", like grilled steak becoming steak tacos), or "none".
 Reply with only JSON in this shape: {"dinners":[${shape()}],"ideas":[${shape()}]}`;
-  const res=await S.sample.json(prompt,{signal});
+  const res=await S.sample.json(prompt,{signal,title});
   const dinners={};const used=usedSet(w,targets);const names=new Set();
   const arr=res&&Array.isArray(res.dinners)?res.dinners:[];
   targets.forEach(i=>{const x=arr.find(o=>Number(o&&o.day)===i);const d=fromAi(x,w);if(d&&!names.has(d.name.toLowerCase())&&!(d.id&&used.has(d.id))){dinners[i]=d;names.add(d.name.toLowerCase());if(d.id)used.add(d.id);}});
@@ -112,7 +112,7 @@ Reply with only JSON in this shape: {"dinners":[${shape()}],"ideas":[${shape()}]
   const ideas=[];(res&&Array.isArray(res.ideas)?res.ideas:[]).forEach(x=>{const d=fromAi(x,w);if(d&&!names.has(d.name.toLowerCase())){names.add(d.name.toLowerCase());ideas.push(d);}});
   return {dinners,ideas:ideas.slice(0,8)};
 }
-async function aiNewDishes(w,n,signal,avoid){
+async function aiNewDishes(w,n,signal,avoid,title){
   const prompt=`Suggest ${n} NEW family dinner ideas for "Eat At Home", a meal plan to stop eating out.
 ${household()}
 
@@ -122,7 +122,7 @@ ${labelLines(w)}
 Notes from the cook for this week: ${w.notes?JSON.stringify(w.notes):'(none)'}
 leftovers is "asis" if it reheats well as lunch as it is, "transform" if leftovers become a different quick lunch (name it in "becomes"), or "none".
 Reply with only a JSON array of ${n} objects like ${shape().replace('"day":0,','').replace('"libraryId":"id or null",','').replace('"variationId":"id or null",','')}`;
-  const res=await S.sample.json(prompt,{signal});
+  const res=await S.sample.json(prompt,{signal,title});
   return (Array.isArray(res)?res:[]).map(x=>fromAi(x,w)).filter(d=>d&&d.isNew);
 }
 async function generate(){
@@ -132,21 +132,24 @@ async function generate(){
   const targets=[];w.days.forEach((d,i)=>{if(!d.away&&!d.dinner.locked&&(d.dinner.kind==='dish'||d.dinner.kind==='empty'))targets.push(i);});
   if(!targets.length){S.genMsg='Every dinner is locked or already set. Unlock a day or clear it to regenerate.';E.render();return;}
   const newDays=targets.filter(i=>w.newMode==='all'||w.days[i].tryNew);
+  const action=hasDinners(w)?'Regenerate':'Generate week';const before=S.genMsg;
   const ctl=new AbortController();S.busy={label:'Planning…',ctl};S.genMsg='';E.render();
   let result,note='';
   try{
-    if(mode==='ai'&&S.sample){result=await aiPlan(w,targets,newDays,ctl.signal);}
+    if(mode==='ai'&&S.sample){result=await aiPlan(w,targets,newDays,ctl.signal,action);}
     else{
       result=weightedPlan(w,targets,newDays);
       if(newDays.length){
         if(S.sample){S.busy.label='Finding new dishes…';E.render();
-          try{const fresh=await aiNewDishes(w,newDays.length+3,ctl.signal,Object.values(result.dinners).map(d=>d.name));newDays.forEach((i,k)=>{if(fresh[k])result.dinners[i]=fresh[k];});result.ideas=fresh.slice(newDays.length).concat(result.ideas).slice(0,8);}
-          catch(e){if(e&&e.code==='cancelled')throw e;note=aiFail(e)+' New-recipe nights were left open for you to fill.';}
+          try{const fresh=await aiNewDishes(w,newDays.length+3,ctl.signal,Object.values(result.dinners).map(d=>d.name),action+': new-dish suggestions');newDays.forEach((i,k)=>{if(fresh[k])result.dinners[i]=fresh[k];});result.ideas=fresh.slice(newDays.length).concat(result.ideas).slice(0,8);}
+          catch(e){if(e&&(e.code==='cancelled'||e.code==='debug_cancel'))throw e;note=aiFail(e)+' New-recipe nights were left open for you to fill.';}
         }else note='Claude is off, so new-recipe nights were left open for you to fill. '+S.ai.reason;
       }
       if(mode==='ai'&&!S.sample)note='Claude is off, so dinners were picked from your library by rating. '+S.ai.reason;
     }
   }catch(e){
+    // Cancel in the debug popup: as if Generate was never clicked.
+    if(e&&e.code==='debug_cancel'){S.busy=null;S.genMsg=before;E.render();return;}
     if(e&&e.code==='cancelled'){S.busy=null;S.genMsg='Stopped. Nothing changed.';E.render();return;}
     result=weightedPlan(w,targets,[]);note=aiFail(e)+' Filled the week from your library by rating instead.';
   }
@@ -159,13 +162,13 @@ async function generate(){
   E.render();
 }
 async function moreIdeas(){
-  if(S.busy||!S.sample)return;const id=S.weekId;const w=getWeek(id);const ctl=new AbortController();S.busy={label:'Getting ideas…',ctl};S.genMsg='';E.render();
+  if(S.busy||!S.sample)return;const id=S.weekId;const w=getWeek(id);const before=S.genMsg;const ctl=new AbortController();S.busy={label:'Getting ideas…',ctl};S.genMsg='';E.render();
   try{
     const avoid=w.days.filter(d=>d.dinner.kind==='dish'&&d.dinner.dish).map(d=>disp(d.dinner.dish).name).concat((w.ideas||[]).map(x=>x.name));
-    const fresh=await aiNewDishes(w,5,ctl.signal,avoid);
+    const fresh=await aiNewDishes(w,5,ctl.signal,avoid,'More ideas');
     S.busy=null;mutateWeek(id,ww=>{ww.ideas=(ww.ideas||[]).concat(fresh.filter(f=>!(ww.ideas||[]).some(x=>x.name.toLowerCase()===f.name.toLowerCase()))).slice(0,14);});
     if(!fresh.length){S.genMsg='Claude didn’t come back with new ideas. Try again in a moment.';E.render();}
-  }catch(e){S.busy=null;S.genMsg=e&&e.code==='cancelled'?'':aiFail(e);E.render();}
+  }catch(e){S.busy=null;S.genMsg=e&&e.code==='debug_cancel'?before:e&&e.code==='cancelled'?'':aiFail(e);E.render();}
 }
 
 Object.assign(E,{cookTime,rulesList,likedCuisines,suitLine,household,libraryForAI,shape,labelLines,fromAi,aiFail,usedSet,weightedPlan,aiPlan,aiNewDishes,generate,moreIdeas});
