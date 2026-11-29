@@ -11,6 +11,7 @@ function render(){
   let sel=null;try{if(fid&&a.selectionStart!=null)sel=[a.selectionStart,a.selectionEnd];}catch(e){}
   document.querySelectorAll('.nav button').forEach(b=>{const on=b.dataset.view===S.view;b.classList.toggle('on',on);b.setAttribute('aria-current',on?'page':'false');if(b.dataset.view==='history')b.hidden=!historyShown();});
   document.getElementById('dbg-flag').hidden=!S.aiDebug;
+  E.updateNotepadDot&&E.updateNotepadDot();
   document.getElementById('settings-btn').classList.toggle('on',S.view==='settings');
   document.body.classList.toggle('wizard',S.view==='wizard');
   let html='';

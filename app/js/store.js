@@ -42,7 +42,8 @@ function bump(){meta.rev++;saveMeta();updateStatus();}
 // opts.undo===false: not an undo step (theme changes).
 function changed(opts){record(opts&&opts.undo===false?'skip':'step');writeNow();bump();}
 // Typing: written a moment later, and grouped into one undo step per field edit.
-function changedSoon(){record('typing');clearTimeout(timer);timer=setTimeout(writeNow,700);bump();}
+// opts.undo===false: not an undo step (the notepad).
+function changedSoon(opts){record(opts&&opts.undo===false?'skip':'typing');clearTimeout(timer);timer=setTimeout(writeNow,700);bump();}
 
 /* ---------- undo / redo ----------
    Snapshots, not inverses: base is the data (as JSON) after the last change. The first change
@@ -73,7 +74,8 @@ function focusKey(){
   return a.tagName.toLowerCase()+ds.map(k=>'[data-'+k.replace(/[A-Z]/g,c=>'-'+c.toLowerCase())+'="'+CSS.escape(a.dataset[k])+'"]').join('');
 }
 function restore(json){
-  const d=JSON.parse(json);d.settings.theme=S.settings.theme;   // theme isn't undoable
+  const d=JSON.parse(json);d.settings.theme=S.settings.theme;   // theme and the notepad aren't undoable
+  d.settings.notepad=S.settings.notepad;
   load(d);writeNow();typing=null;base=snapshot();bump();
 }
 function step(from,to,msg){
@@ -135,6 +137,7 @@ function load(data){
   S.settings=Object.assign({theme:'denim',genMode:'ai',rules:[]},data.settings||{});
   migrateWeekShape(S.settings);
   if(!Array.isArray(S.settings.cookbooks))S.settings.cookbooks=[];
+  if(typeof S.settings.notepad!=='string')S.settings.notepad='';   // older files: an empty notepad
   S.dishes={};(data.dishes||[]).forEach(d=>{if(d&&d.id){migrateSources(d,true);migrateVariations(d);S.dishes[d.id]=d;}});
   S.weeks={};(data.weeks||[]).forEach(w=>{if(w&&w.id){(w.days||[]).forEach(day=>{if(day&&day.dinner&&day.dinner.dish)migrateSources(day.dinner.dish,false);});(w.ideas||[]).forEach(x=>migrateSources(x,false));S.weeks[w.id]=w;}});
   S.drafts={};

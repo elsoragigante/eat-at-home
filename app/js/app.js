@@ -85,6 +85,12 @@ const A={
   prepApply:()=>{const p=S.pop.data;const pick=p.pick;const days=p.days.slice().sort();closePop();
     mutateWeek(S.weekId,w=>{w.days.forEach(d=>{if(d.lunch&&d.lunch.kind==='prep')d.lunch={kind:'auto'};});w.lunchPrep=days.length?{name:pick.name,dishId:pick.dishId||null,days}:null;days.forEach(i=>{w.days[i].lunch={kind:'prep',label:pick.name,src:'Sunday lunch prep'};});});},
   themeMenu:el=>openPop(el,'theme',{}),
+  // The notepad button toggles its popover (a click outside, Esc or × closes it too).
+  notepad:el=>{if(popWas==='notepad')return;openPop(el,'notepad',{});},
+  // Plan options: append the notepad to this week's notes on a new line. The notepad is left as is.
+  notepadToNotes:()=>{const add=E.notepadText().replace(/\s+$/,'');if(!add.trim())return;
+    mutateWeek(S.weekId,w=>{const cur=String(w.notes||'').replace(/\s+$/,'');w.notes=cur?cur+'\n'+add:add.replace(/^\s+/,'');});
+    if(S.pop&&S.pop.type==='options')renderPop();const b=document.getElementById('po-addnp');b&&b.focus({preventScroll:true});toast('Added to this week’s notes');},
   theme:el=>setTheme(el.dataset.id),
   help:()=>E.openHelp(),
   helpGo:el=>E.helpGo(el),
@@ -129,7 +135,9 @@ const A={
   dfDelete:()=>{S.modal.noBack=true;const d=S.modal.draft;if(d.id)deleteDish(d.id);const n=d.name;closeModal();toast('Deleted '+n);render();}
 };
 
+let popWas=null;   // the popover open when this click began (so a button can toggle its own popover)
 document.addEventListener('click',e=>{
+  popWas=S.pop?S.pop.type:null;
   const pi=e.target.closest('[data-pi]');
   if(pi&&popLayer.contains(pi)){const it=S.popItems[+pi.dataset.pi];if(it&&it.fn)it.fn();return;}
   // A button outside an open popover closes it first, then does its own thing (which may open another popover).
@@ -146,6 +154,7 @@ document.addEventListener('input',e=>{
   const t=e.target;
   if(t.matches('[data-popq]')){S.popQ=t.value;const l=document.getElementById('pop-list');if(l)l.innerHTML=popList();return;}
   const k=t.dataset.input;
+  if(k==='notepad'){S.settings.notepad=t.value;changedSoon({undo:false});E.updateNotepadDot();return;}
   if(k==='notes')quietWeek(S.weekId,w=>{w.notes=t.value;});
   else if(k==='bk')quietWeek(S.weekId,w=>{setBreakfast(w,t.dataset.p,t.value);});
   else if(t.dataset.pinput){const p=personById(t.dataset.pid);if(p&&(t.dataset.pinput!=='name'||t.value.trim())){p[t.dataset.pinput]=t.dataset.pinput==='name'?t.value.trim().slice(0,40):t.value;changedSoon();}}

@@ -45,12 +45,15 @@ const SECTIONS=[
 <h4>Plan options</h4>
 <p><b>Plan options</b> holds this week’s settings:</p>
 <ul>
-<li><b>Notes for this week</b> go to the planner (“something soupy, Thursday is busy”). A dot on the button means the week has notes.</li>
+<li><b>Notes for this week</b> go to the planner (“something soupy, Thursday is busy”). A dot on the button means the week has notes. When the notepad has something in it, <b>Add from notepad</b> copies it onto a new line here.</li>
 <li><b>Leftovers nights − / +</b>: a leftovers night is a night off to eat up what’s in the fridge. <b>+</b> puts one on the best open day; <b>−</b> removes the latest one.</li>
 <li><b>New recipes</b>: <b>Library only</b>, <b>1–2 new</b> or <b>All new</b> (with Claude).</li>
 <li><b>Skip this week</b>: leave out dishes with a label, like “grill”.</li>
 <li>The count of <b>family rules applied</b> opens the <b>Family</b> page.</li>
 </ul>
+<h4>Notepad</h4>
+<p>The <b>notepad</b> button in the app bar opens a scratchpad for things that come up between planning sessions (“Kelly wants a salad this week”, “out of rice”). It saves as you type and keeps everything until you delete it. A dot on the button means it has something in it. Close it with <b>×</b>, <b>Esc</b> or a click outside.</p>
+<p>The notepad is just for you: it’s never sent to Claude and never printed. To have Claude use a note, open <b>Plan options</b> and click <b>Add from notepad</b>, then edit the week’s notes as you like; the notepad stays as it is until you clear it. There’s one notepad for the whole app, and it travels in your data file.</p>
 <h4>Other ideas</h4>
 <p>Under the week, <b>Other ideas</b> holds dishes that didn’t make it onto a day. Click it to open the list; drag an idea onto a day or use its <b>+</b>. With Claude, <b>More ideas</b> asks for a few more. In <b>Manual</b> mode this row is your library instead, with a search box.</p>`],
 
@@ -120,7 +123,7 @@ const SECTIONS=[
 
 ['undo','Undo and redo',`
 <p>The curved-arrow buttons in the app bar undo and redo changes to plans, the library and the Family page. Keyboard: <b>⌘Z</b> to undo and <b>⇧⌘Z</b> to redo (on Windows, <b>Ctrl+Z</b> and <b>Ctrl+Y</b>).</p>
-<p>While you’re typing in a field, those keys undo your typing; click outside the field to undo the whole edit. The last 50 steps are kept until you reload. Theme changes aren’t undone.</p>`],
+<p>While you’re typing in a field, those keys undo your typing; click outside the field to undo the whole edit. The last 50 steps are kept until you reload. Theme changes and notepad typing aren’t undone by the app (⌘Z in the notepad undoes your typing as in any text box).</p>`],
 
 ['advanced','Advanced settings',`
 <h4>AI debug mode</h4>

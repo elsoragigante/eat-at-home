@@ -180,6 +180,17 @@ main.wrap{padding-block:22px 48px;display:flex;flex-direction:column;gap:18px}
 .pop .po-row .tw-field{justify-content:space-between;width:100%}
 .pop .po-row .tw-field .lab{font-size:12px;color:#5A6170;padding-left:4px}
 .pop .po-rules{font-size:13px;align-self:flex-start;padding:4px}
+.np-btn{position:relative}
+.np-dot[hidden]{display:none}
+.np-btn .np-dot{top:5px;right:5px;background:var(--pillBg);box-shadow:0 0 0 2px var(--bar)}
+.pop .po-labrow{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+.pop .po-addnp{font-size:12px;padding:4px}
+.pop.np{width:340px;padding:10px;gap:6px}
+.pop .np-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 0 0 4px}
+.pop .np-title{font-family:var(--font-display);font-size:16px;font-weight:600;margin:0;color:#1E2430}
+.pop .np-x{border:0;background:transparent;color:#5A6170;border-radius:8px;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center}
+.pop .np-x:hover,.pop .np-x:focus-visible{background:#F0F2F5;color:#1E2430}
+.pop.np textarea{min-height:160px}
 /* Meal details */
 .md-head{display:flex;flex-direction:column;gap:4px;min-width:0}
 .md-head .eyebrow{display:flex;align-items:center;gap:6px}

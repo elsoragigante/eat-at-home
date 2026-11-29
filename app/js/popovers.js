@@ -4,24 +4,33 @@ const E=window.EAH;
 const {RATE,DOW,DOWL,THEMES,I,esc,parse,addDays,fmtDate,S,popLayer,dishList,r,forLunch,eligibleDinner,allLabels,skipSet,skippedBy,lunchable,justMe,SC,snap,disp,lastCooked,lastFor,weight,getWeek,prevDinner,setLunch,setDinner,placeIdea,clearPrep,render,people,cook,cookOnlyLunch,lunchScore,exampleName}=E;
 /* ---------- popovers ---------- */
 function openPop(anchor,type,data){
-  S.pop={type,data:data||{},anchorId:anchor&&anchor.id||null,rect:anchor.getBoundingClientRect()};S.popQ='';renderPop(true);
+  S.pop={type,data:data||{},anchorId:anchor&&anchor.id||null,rect:anchor.getBoundingClientRect()};S.popQ='';renderPop(true);updateNotepadDot();
 }
-function closePop(){if(!S.pop)return;const id=S.pop.anchorId;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';if(wasOpts)render();if(id){const el=document.getElementById(id)||(wasOpts&&document.getElementById('po-btn'));if(el)el.focus({preventScroll:true});}}
-function dropPop(){if(!S.pop)return false;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';return wasOpts;}
-function popTitle(){const p=S.pop;return {lunch:'Choose lunch',dinner:'Choose dinner',menu:'Options',prep:'Lunch prep',theme:'Theme',place:'Choose a day',rate:'Rate dish',options:'Plan options',newver:'New version'}[p.type]||'Options';}
+function closePop(){if(!S.pop)return;const id=S.pop.anchorId;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';updateNotepadDot();if(wasOpts)render();if(id){const el=document.getElementById(id)||(wasOpts&&document.getElementById('po-btn'));if(el)el.focus({preventScroll:true});}}
+function dropPop(){if(!S.pop)return false;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';updateNotepadDot();return wasOpts;}
+function popTitle(){const p=S.pop;return {lunch:'Choose lunch',dinner:'Choose dinner',menu:'Options',prep:'Lunch prep',theme:'Theme',place:'Choose a day',rate:'Rate dish',options:'Plan options',newver:'New version',notepad:'Notepad'}[p.type]||'Options';}
 function renderPop(first){
   const p=S.pop;if(!p)return;let body='';
   if(p.type==='lunch'||p.type==='dinner'||(p.type==='prep'&&!p.data.pick)){
     body=`<label class="sr" for="pop-q">Search</label><input class="pop-q" id="pop-q" data-popq placeholder="${p.type==='dinner'?'Search or type a new dish':'Search or type a lunch'}" autocomplete="off" value="${esc(S.popQ)}"><div id="pop-list">${popList()}</div>`;
   }else if(p.type==='newver'){const d=S.dishes[p.data.id];
     body=`<form class="po-sec" data-form="newVer"><label class="po-lab" for="nv-name">New version of ${esc(d?d.name:'this dish')}</label><input class="pop-q" id="nv-name" maxlength="${E.VARIATION_MAX}" placeholder="e.g. Chicken curry with cauliflower + peas" value="${esc(p.data.value||'')}" autocomplete="off">${p.data.err?`<span class="po-help" role="alert" style="color:#A3352A">${esc(p.data.err)}</span>`:''}<div class="popfoot"><button type="button" class="btn-ghost" data-act="popClose">Cancel</button><button type="submit" class="btn-primary" style="font-size:14px;padding:8px 14px;min-height:38px">Add</button></div></form>`;
+  }else if(p.type==='notepad'){
+    // One notepad for the whole app: a scratchpad between planning sessions. Never sent to Claude or printed.
+    body=`<div class="np-head"><h2 class="np-title" id="np-title">Notepad</h2><button class="np-x" data-act="popClose" aria-label="Close notepad" title="Close">${I.x}</button></div><label class="sr" for="np-text">Notepad</label><textarea id="np-text" data-input="notepad" rows="8" spellcheck="true" placeholder="Jot things down for next time: out of rice, try the new taco place Friday?">${esc(notepadText())}</textarea><span class="po-help">Just for you: never sent to Claude or printed. Add it to a week from Plan options.</span>`;
   }else body=`<div id="pop-list">${popList()}</div>`;
-  popLayer.innerHTML=`<div class="pop ${p.type==='options'?'wide':''}" role="dialog" aria-label="${popTitle()}">${body}</div>`;
+  popLayer.innerHTML=`<div class="pop ${p.type==='options'?'wide':p.type==='notepad'?'np':''}" role="dialog" ${p.type==='notepad'?'aria-labelledby="np-title"':`aria-label="${popTitle()}"`}>${body}</div>`;
   const el=popLayer.firstChild;const rc=p.rect;const vw=document.documentElement.clientWidth;
   let left=rc.left+window.scrollX;const wpx=Math.min(el.offsetWidth||300,vw-24);if(left+wpx>window.scrollX+vw-12)left=window.scrollX+vw-12-wpx;if(left<window.scrollX+12)left=window.scrollX+12;
   el.style.left=left+'px';el.style.top=(rc.bottom+window.scrollY+6)+'px';
-  if(first){const q=el.querySelector('#pop-q,#po-notes,#nv-name');(q||el.querySelector('button'))&&(q||el.querySelector('button')).focus({preventScroll:true});}
+  if(first){const q=el.querySelector('#pop-q,#po-notes,#nv-name,#np-text');(q||el.querySelector('button'))&&(q||el.querySelector('button')).focus({preventScroll:true});
+    if(q&&q.id==='np-text'){const n=q.value.length;q.setSelectionRange(n,n);q.scrollTop=q.scrollHeight;}}
 }
+function notepadText(){return typeof S.settings.notepad==='string'?S.settings.notepad:'';}
+// The app bar's notepad button shows a dot while the notepad has text.
+function updateNotepadDot(){const b=document.getElementById('notepad-btn'),d=document.getElementById('notepad-dot');if(!b||!d)return;
+  const has=!!notepadText().trim();d.hidden=!has;const l=has?'Notepad (has notes)':'Notepad';b.setAttribute('aria-label',l);b.title=l;
+  b.setAttribute('aria-expanded',S.pop&&S.pop.type==='notepad'?'true':'false');}
 function group(title,items){return {title,items};}
 function listHtml(groups){
   S.popItems=[];let h='';
@@ -35,7 +44,7 @@ function popList(){
   if(p.type==='dinner')return listHtml(dinnerGroups(w,p.data.i,q,ql,mt));
   if(p.type==='menu')return listHtml(p.data.groups||[group('',p.data.items)]);
   if(p.type==='options'){S.popItems=[];const mode=S.settings.genMode;
-    return `<div class="po-sec"><label class="po-lab" for="po-notes">Notes for this week</label><textarea id="po-notes" data-input="notes" rows="3" placeholder="${esc(exampleName()?'e.g. '+exampleName()+' wants something soupy, skip pork, Thursday is busy':'e.g. something soupy, skip pork, Thursday is busy')}">${esc(w.notes)}</textarea></div>
+    return `<div class="po-sec"><div class="po-labrow"><label class="po-lab" for="po-notes">Notes for this week</label>${notepadText().trim()?'<button class="linkbtn po-addnp" id="po-addnp" data-act="notepadToNotes">Add from notepad</button>':''}</div><textarea id="po-notes" data-input="notes" rows="3" placeholder="${esc(exampleName()?'e.g. '+exampleName()+' wants something soupy, skip pork, Thursday is busy':'e.g. something soupy, skip pork, Thursday is busy')}">${esc(w.notes)}</textarea></div>
     <div class="po-sec po-row">${E.leftoversStepper(w)}</div>
     ${mode==='manual'?'':`<div class="po-sec"><span class="po-lab">New recipes</span><div class="seg" role="group" aria-label="New recipes">${[['library','Library only'],['mix','1–2 new'],['all','All new']].map(([v,l])=>`<button id="nm-${v}" data-act="newModePop" data-v="${v}" class="${w.newMode===v?'on':''}" aria-pressed="${w.newMode===v}">${l}</button>`).join('')}</div><span class="po-help">Flag a specific night from its day menu.</span></div>`}
     <div class="po-sec"><span class="po-lab">Skip this week</span>${(()=>{const labs=allLabels();const sk=skipSet(w);return labs.length?`<div class="skipchips" role="group" aria-label="Skip labels this week">${labs.map((l,k)=>`<button id="sk-${k}" class="skipchip ${sk.has(l.name.toLowerCase())?'on':''}" data-act="skipToggle" data-l="${esc(l.name)}" aria-pressed="${sk.has(l.name.toLowerCase())}">${esc(l.name)}</button>`).join('')}</div><span class="po-help">Dishes with a crossed-out label stay out of this week.</span>`:`<span class="po-help">Add labels like “grill” to dishes in the Library, then skip them here on weeks you need to.</span>`;})()}</div>
@@ -92,5 +101,5 @@ function dinnerGroups(w,i,q,ql,mt){
   return g;
 }
 
-Object.assign(E,{openPop,closePop,dropPop,popTitle,renderPop,group,listHtml,popList,lunchGroups,dinnerGroups});
+Object.assign(E,{notepadText,updateNotepadDot,openPop,closePop,dropPop,popTitle,renderPop,group,listHtml,popList,lunchGroups,dinnerGroups});
 })();

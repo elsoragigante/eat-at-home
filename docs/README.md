@@ -28,7 +28,8 @@ The Plan page opens on this week (weeks start Sunday). The arrows move a week at
 
 - **Dinner cards are a glance:** the meal's name (a picked version's name, if there is one), the cook time, a short recipe line ("*Book* · *page*", "Meal kit" or "Internet recipe"; several recipes share the line) and a **New** badge for dishes you haven't made yet. Leftovers nights and eating-out cards are unchanged.
 - **Click a dinner card** (anywhere but its buttons) for the meal's details: cuisine, cook time, labels, everyone's ratings, leftovers and what they become, notes, every version (the planned one marked) and every recipe in full, with links that open in a new tab. **Edit** opens the dish form and comes back to the details when you save. A new dish that isn't in your Library yet shows what's known, and Edit saves it there. Opening and closing the details changes nothing. Close with ×, Esc or a click outside.
-- **Plan options** holds this week's notes for the planner, **Leftovers nights − / +**, new-recipe mode, labels to skip this week and the count of family rules applied (click it for the Family page). A dot on the button means this week has notes.
+- **Plan options** holds this week's notes for the planner, **Leftovers nights − / +**, new-recipe mode, labels to skip this week and the count of family rules applied (click it for the Family page). A dot on the button means this week has notes. When the notepad has text, **Add from notepad** (next to the notes) adds it to this week's notes on a new line; the notepad stays as it is. One undo step.
+- **Notepad** (the notepad button in the app bar): a scratchpad for things that come up between planning sessions ("Kelly wants a salad this week", "out of rice", "try the new taco place Friday?"). It saves as you type, keeps everything until you delete it, and shows a dot on the button while it has text. Close it with ×, Esc or a click outside. There's one notepad for the whole app (not one per week) and it travels in your data file; older files open with an empty notepad. It's **never sent to Claude** (only what you add to a week's notes is) and isn't printed on the fridge sheet.
 - **Other ideas** starts folded to one row with a count; click it to show the ideas and **More ideas**. This browser remembers whether you left it open.
 
 ## History, and hiding it
@@ -137,7 +138,7 @@ Data files from this version (with dish variations) can't be opened by an older 
 
 The curved-arrow buttons in the app bar undo and redo changes to your data: plans (Generate, More ideas, leftovers nights, moves, locks, lunches, picking a version), the Library (dishes, variations, ratings, labels, cuisines and cookbooks, merging) and the Family page. Keyboard: Cmd+Z (Ctrl+Z) to undo, Cmd+Shift+Z (Ctrl+Shift+Z or Ctrl+Y) to redo. While you're typing in a field those keys undo your typing as usual; click outside the field first to undo the whole edit. Typing in one field counts as one step until you leave the field or pause for a second.
 
-The last 50 steps are kept until you reload the page. Opening a data file, Start over and finishing setup clear them. Theme changes aren't undone.
+The last 50 steps are kept until you reload the page. Opening a data file, Start over and finishing setup clear them. Theme changes and typing in the notepad aren't undo steps (Cmd+Z inside the notepad undoes your typing as usual); **Add from notepad** is.
 
 **Start over** (Settings) clears what this browser keeps and runs setup again. It doesn't touch files you've downloaded.
 
