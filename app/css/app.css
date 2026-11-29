@@ -35,7 +35,7 @@ h1,h2,h3{text-wrap:balance}
 .nav button{border:0;background:transparent;font-size:14px;font-weight:500;color:var(--barMuted);padding:8px 12px;border-radius:8px;min-height:40px}
 .nav button:hover{background:var(--barHover)}
 .nav button.on{background:var(--pillBg);color:var(--pillText);font-weight:600}
-.barbtns{display:flex;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.barbtns{display:flex;align-items:center;gap:8px 20px;flex-wrap:wrap}
 .bar-grp{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .barbtn{font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px;padding:9px 13px;border-radius:10px;border:1px solid var(--barBtnBorder);background:transparent;color:var(--barText);min-height:42px}
 .barbtn:hover{background:var(--barHover)}
