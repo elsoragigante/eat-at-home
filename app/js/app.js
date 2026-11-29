@@ -84,7 +84,6 @@ const A={
   prepBack:()=>{S.pop.data.pick=null;renderPop(true);},
   prepApply:()=>{const p=S.pop.data;const pick=p.pick;const days=p.days.slice().sort();closePop();
     mutateWeek(S.weekId,w=>{w.days.forEach(d=>{if(d.lunch&&d.lunch.kind==='prep')d.lunch={kind:'auto'};});w.lunchPrep=days.length?{name:pick.name,dishId:pick.dishId||null,days}:null;days.forEach(i=>{w.days[i].lunch={kind:'prep',label:pick.name,src:'Sunday lunch prep'};});});},
-  themeMenu:el=>openPop(el,'theme',{}),
   // The notepad button toggles its popover (a click outside, Esc or × closes it too).
   notepad:el=>{if(popWas==='notepad')return;openPop(el,'notepad',{});},
   // Plan options: append the notepad to this week's notes on a new line. The notepad is left as is.
@@ -239,7 +238,6 @@ document.addEventListener('dragend',()=>{S.drag=null;dragEndAt=Date.now();docume
 /* ---------- boot ---------- */
 applyTheme(S.settings.theme);
 render();
-E.setTheme=setTheme;
 Object.assign(A,E.wizardActions);
 E.init().then(()=>{S.ready=true;if(!E.resumeWizard()&&!E.hasWorkingCopy())E.startWizard(false);else render();
   if(S.ai.status==='broken')E.confirmBox({title:'Can’t read app/config.js',body:S.ai.reason,yes:'OK',no:''});});

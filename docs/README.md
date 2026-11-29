@@ -22,6 +22,10 @@ The first time, a short setup runs:
 
 You can change all of this later on the **Family** page, or run setup again from **Settings** (your current answers are filled in, and nothing changes until you finish).
 
+## The app bar
+
+Next to the Plan, Library, Family and History tabs, from left to right: **Download** (an arrow into a tray), **Undo | Redo** (one button with two halves), **Settings** (the gear; themes are there too), **Print**, the **notepad** and **Help** (the in-app guide). An **AI debug** tag is added at the end while that mode is on. Point at an icon to see what it does.
+
 ## The Plan page
 
 The Plan page opens on this week (weeks start Sunday). The arrows move a week at a time; **Today** (shown only when you're on another week) jumps back.
@@ -126,9 +130,9 @@ Everything you enter is saved in **this browser** as you go (its local storage).
 
 A **data file** is a `.json` copy you download. It's your backup, and it's how you move your data to another browser or computer.
 
-- **Download data file** (Settings → Your data, the app bar, or Ctrl/Cmd+S) saves `eat-at-home-YYYY-MM-DD.json` with today's date. Your browser puts it in Downloads; move it wherever you keep backups. The `data` folder next to the app is a good place (anything in there is ignored by git).
+- **Download data file** (Settings → Your data, the download arrow in the app bar, or Ctrl/Cmd+S) saves `eat-at-home-YYYY-MM-DD.json` with today's date. Your browser puts it in Downloads; move it wherever you keep backups. The `data` folder next to the app is a good place (anything in there is ignored by git).
 - **Open data file…** (Settings → Your data, or the first step of setup) replaces what's in this browser with the file. If you have changes you haven't downloaded, it asks first.
-- The app bar shows "Last downloaded *date*", "Changes since your last download" (with a Download button) or "Not downloaded yet".
+- The app bar's download button says where you stand when you point at it: "Download data file — last downloaded *date*", "— changes since your last download" or "— not downloaded yet". A coral dot on it means there are changes you haven't downloaded (the notepad's dot is a different color). If you have changes and the last download was a week or more ago, or there hasn't been one, a short note next to it says so ("Not downloaded in 9 days") until you download.
 
 If you clear the browser's site data (or use a different browser), the browser copy is gone: open your latest download to get it back.
 
@@ -136,7 +140,7 @@ Data files from this version (with dish variations) can't be opened by an older 
 
 ### Undo and redo
 
-The curved-arrow buttons in the app bar undo and redo changes to your data: plans (Generate, More ideas, leftovers nights, moves, locks, lunches, picking a version), the Library (dishes, variations, ratings, labels, cuisines and cookbooks, merging) and the Family page. Keyboard: Cmd+Z (Ctrl+Z) to undo, Cmd+Shift+Z (Ctrl+Shift+Z or Ctrl+Y) to redo. While you're typing in a field those keys undo your typing as usual; click outside the field first to undo the whole edit. Typing in one field counts as one step until you leave the field or pause for a second.
+The Undo | Redo button in the app bar (two curved-arrow halves) undoes and redoes changes to your data: plans (Generate, More ideas, leftovers nights, moves, locks, lunches, picking a version), the Library (dishes, variations, ratings, labels, cuisines and cookbooks, merging) and the Family page. Keyboard: Cmd+Z (Ctrl+Z) to undo, Cmd+Shift+Z (Ctrl+Shift+Z or Ctrl+Y) to redo. While you're typing in a field those keys undo your typing as usual; click outside the field first to undo the whole edit. Typing in one field counts as one step until you leave the field or pause for a second.
 
 The last 50 steps are kept until you reload the page. Opening a data file, Start over and finishing setup clear them. Theme changes and typing in the notepad aren't undo steps (Cmd+Z inside the notepad undoes your typing as usual); **Add from notepad** is.
 

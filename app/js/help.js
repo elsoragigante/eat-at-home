@@ -13,6 +13,8 @@ const ext=(href,text)=>`<a href="${href}" target="_blank" rel="noopener noreferr
 const SECTIONS=[
 ['start','Getting started',`
 <p>The first time you open Eat At Home, a short setup asks who eats at home, how you cook, any family rules and the dinners you already make. Everything is optional except at least one person, and you can change it all later on the <b>Family</b> page or with <b>Run setup again</b> in <b>Settings</b>.</p>
+<h4>The app bar</h4>
+<p>Next to Plan, Library, Family and History, from left to right: <b>Download</b> (the arrow into a tray), <b>Undo | Redo</b>, <b>Settings</b> (the gear: themes live there too), <b>Print</b>, the <b>notepad</b> and <b>Help</b> (this guide). Point at a button to see what it does.</p>
 <h4>Adding a Claude key</h4>
 <p>With a Claude API key, Claude plans your weeks and suggests new dishes. To add one:</p>
 <ol>
@@ -115,14 +117,14 @@ const SECTIONS=[
 ['data','Your data',`
 <p>Everything you enter is saved <b>in this browser</b> as you go. Closing the tab or quitting loses nothing.</p>
 <ul>
-<li><b>Download data file</b> (in the app bar, <b>Settings</b>, or <b>⌘S</b> / <b>Ctrl+S</b>) saves a copy named with today’s date. That’s your backup: download one regularly. The app bar says when you have changes since your last download.</li>
+<li><b>Download data file</b> (the download arrow in the app bar, <b>Settings</b>, or <b>⌘S</b> / <b>Ctrl+S</b>) saves a copy named with today’s date. That’s your backup: download one regularly. Point at the button to see when you last downloaded. A coral dot on it means you have changes since your last download; if those changes have waited a week or more, it also says so in words (“Not downloaded in 9 days”) until you download.</li>
 <li><b>Open data file…</b> (in <b>Settings</b>, or the first step of setup) replaces what’s in this browser with a file. Use it to restore a backup or move to another browser or computer.</li>
 <li><b>Before updating to a new version</b> of Eat At Home, download your data file and keep your <code>app/config.js</code>.</li>
 <li><b>Start over</b> (Settings) clears this browser and runs setup again. Downloaded files aren’t touched.</li>
 </ul>`],
 
 ['undo','Undo and redo',`
-<p>The curved-arrow buttons in the app bar undo and redo changes to plans, the library and the Family page. Keyboard: <b>⌘Z</b> to undo and <b>⇧⌘Z</b> to redo (on Windows, <b>Ctrl+Z</b> and <b>Ctrl+Y</b>).</p>
+<p>The two curved-arrow halves of the button in the app bar undo and redo changes to plans, the library and the Family page. Keyboard: <b>⌘Z</b> to undo and <b>⇧⌘Z</b> to redo (on Windows, <b>Ctrl+Z</b> and <b>Ctrl+Y</b>).</p>
 <p>While you’re typing in a field, those keys undo your typing; click outside the field to undo the whole edit. The last 50 steps are kept until you reload. Theme changes and notepad typing aren’t undone by the app (⌘Z in the notepad undoes your typing as in any text box).</p>`],
 
 ['advanced','Advanced settings',`

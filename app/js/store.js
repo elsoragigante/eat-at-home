@@ -193,19 +193,29 @@ function download(){
   meta.fileRev=meta.rev;meta.downloadedAt=E.today();saveMeta();updateStatus();E.toast('Downloaded '+name);
 }
 
-/* ---------- status in the app bar ---------- */
+/* ---------- download button in the app bar ----------
+   The icon's tooltip and label say where the data file stands; a dot marks changes not yet downloaded.
+   A short note shows next to it only when there are changes and the last download was a week or more ago (or never). */
+const STALE_DAYS=7;
 function statusInfo(){
-  if(!meta.downloadedAt)return {text:'Not downloaded yet',btn:'Download',state:'none'};
-  if(dirty())return {text:'Changes since your last download',btn:'Download',state:'dirty'};
-  return {text:'Last downloaded '+E.fmtDate(meta.downloadedAt),btn:'',state:'saved'};
+  const changes=dirty()||!meta.downloadedAt;
+  const age=meta.downloadedAt?E.daysBetween(meta.downloadedAt,E.today()):null;
+  const note=!changes?'':age===null?'Not downloaded yet':age>=STALE_DAYS?'Not downloaded in '+age+' days':'';
+  if(!meta.downloadedAt)return {text:'Not downloaded yet',state:'none',changes,note};
+  if(dirty())return {text:'Changes since your last download',state:'dirty',changes,note};
+  return {text:'Last downloaded '+E.fmtDate(meta.downloadedAt),state:'saved',changes,note};
 }
 function updateStatus(){
   const el=document.getElementById('file-status');if(!el)return;
   const ub=document.getElementById('undo-btns');if(ub)ub.hidden=!S.ready||S.view==='wizard';
   updateUndo();
   if(!S.ready||S.view==='wizard'){el.hidden=true;return;}
-  const s=statusInfo();el.hidden=false;
-  el.innerHTML=`<span class="fs-text" role="status">${E.esc(s.text)}</span>${s.btn?`<button class="barbtn fs-btn" data-act="fileDownload">${s.btn}</button>`:''}`;
+  const s=statusInfo(),b=document.getElementById('download-btn'),d=document.getElementById('download-dot'),n=document.getElementById('download-note');
+  el.hidden=false;
+  const label='Download data file — '+s.text.charAt(0).toLowerCase()+s.text.slice(1);
+  b.title=label;b.setAttribute('aria-label',label);
+  d.hidden=!s.changes;
+  n.hidden=!s.note;n.textContent=s.note;
 }
 
 /* ---------- start / reset ---------- */

@@ -1,14 +1,14 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {RATE,DOW,DOWL,THEMES,I,esc,parse,addDays,fmtDate,S,popLayer,dishList,r,forLunch,eligibleDinner,allLabels,skipSet,skippedBy,lunchable,justMe,SC,snap,disp,lastCooked,lastFor,weight,getWeek,prevDinner,setLunch,setDinner,placeIdea,clearPrep,render,people,cook,cookOnlyLunch,lunchScore,exampleName}=E;
+const {RATE,DOW,DOWL,I,esc,parse,addDays,fmtDate,S,popLayer,dishList,r,forLunch,eligibleDinner,allLabels,skipSet,skippedBy,lunchable,justMe,SC,snap,disp,lastCooked,lastFor,weight,getWeek,prevDinner,setLunch,setDinner,placeIdea,clearPrep,render,people,cook,cookOnlyLunch,lunchScore,exampleName}=E;
 /* ---------- popovers ---------- */
 function openPop(anchor,type,data){
   S.pop={type,data:data||{},anchorId:anchor&&anchor.id||null,rect:anchor.getBoundingClientRect()};S.popQ='';renderPop(true);updateNotepadDot();
 }
 function closePop(){if(!S.pop)return;const id=S.pop.anchorId;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';updateNotepadDot();if(wasOpts)render();if(id){const el=document.getElementById(id)||(wasOpts&&document.getElementById('po-btn'));if(el)el.focus({preventScroll:true});}}
 function dropPop(){if(!S.pop)return false;const wasOpts=S.pop.type==='options';S.pop=null;popLayer.innerHTML='';updateNotepadDot();return wasOpts;}
-function popTitle(){const p=S.pop;return {lunch:'Choose lunch',dinner:'Choose dinner',menu:'Options',prep:'Lunch prep',theme:'Theme',place:'Choose a day',rate:'Rate dish',options:'Plan options',newver:'New version',notepad:'Notepad'}[p.type]||'Options';}
+function popTitle(){const p=S.pop;return {lunch:'Choose lunch',dinner:'Choose dinner',menu:'Options',prep:'Lunch prep',place:'Choose a day',rate:'Rate dish',options:'Plan options',newver:'New version',notepad:'Notepad'}[p.type]||'Options';}
 function renderPop(first){
   const p=S.pop;if(!p)return;let body='';
   if(p.type==='lunch'||p.type==='dinner'||(p.type==='prep'&&!p.data.pick)){
@@ -50,7 +50,6 @@ function popList(){
     <div class="po-sec"><span class="po-lab">Skip this week</span>${(()=>{const labs=allLabels();const sk=skipSet(w);return labs.length?`<div class="skipchips" role="group" aria-label="Skip labels this week">${labs.map((l,k)=>`<button id="sk-${k}" class="skipchip ${sk.has(l.name.toLowerCase())?'on':''}" data-act="skipToggle" data-l="${esc(l.name)}" aria-pressed="${sk.has(l.name.toLowerCase())}">${esc(l.name)}</button>`).join('')}</div><span class="po-help">Dishes with a crossed-out label stay out of this week.</span>`:`<span class="po-help">Add labels like “grill” to dishes in the Library, then skip them here on weeks you need to.</span>`;})()}</div>
     <div class="po-sec">${(()=>{const n=E.rulesCount();return `<button class="linkbtn po-rules" data-act="nav" data-view="family">${n} family rule${n===1?'':'s'} applied</button>`;})()}</div>
     <div class="po-foot"><span>Planner: ${{ai:'Claude',weighted:'By rating',manual:'Manual'}[mode]}</span><button data-act="nav" data-view="settings">Change</button></div>`;}
-  if(p.type==='theme')return listHtml([group('Theme',THEMES.map(t=>({html:`<span class="pi-in" style="display:flex;align-items:center;gap:10px;width:100%"><span class="chip"><span style="flex:1;background:${t.c1}"></span><span style="flex:1;background:${t.c2}"></span></span><span style="flex:1">${esc(t.name)}</span>${S.settings.theme===t.id?I.check:''}</span>`,cls:S.settings.theme===t.id?'cur':'',fn:()=>{E.setTheme(t.id);closePop();}})))]);
   if(p.type==='place'){const item=p.data.item;return listHtml([group('Put '+item.name+' on…',w.days.map((d,i)=>{const cur=d.away?'away':d.dinner.kind==='dish'&&d.dinner.dish?E.dinnerTitle(d.dinner):d.dinner.kind==='leftovers'?'leftovers night':d.dinner.kind==='out'?'eating out':'open';return {label:DOWL[i]+' '+parse(addDays(w.id,i)).getDate(),sub:'now: '+cur,fn:()=>{closePop();p.data.place(i);}};}))]);}
   if(p.type==='rate'){const d=S.dishes[p.data.id];if(!d)return '<div class="empty">This dish isn’t in the library.</div>';
     S.popItems=[];return `<div class="pg">${esc(d.name)}</div>${people().map(pp=>`<div class="rrow"><span>${esc(pp.name)}</span><span class="rate" role="group" aria-label="${esc(pp.name)}">${RATE.map(([v,l])=>`<button id="pr-${pp.id}-${v}" class="${v} ${r(d,pp.id)===v?'on':''}" data-act="setRate" data-id="${esc(d.id)}" data-p="${pp.id}" data-v="${v}" aria-pressed="${r(d,pp.id)===v}">${l}</button>`).join('')}</span></div>`).join('')}<div class="popfoot"><button class="btn-ghost" data-act="popClose">Done</button></div>`;}
