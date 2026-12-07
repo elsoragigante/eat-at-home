@@ -66,9 +66,9 @@ function viewPlan(){
 // A day's lunch. Eating out (not an away day) opens the restaurant-leftovers popover instead of the picker,
 // and shows "Leftovers: …" underneath when they brought some home.
 function lunchButton(w,i,L,at){
-  const day=w.days[i];const out=L.kind==='out'&&!day.away;const lo=out?E.outLeftoversText(day.lunch):'';
+  const day=w.days[i];const out=L.kind==='out'&&!day.away;const lo=out?E.mealExtraText(day.lunch,'l'):'';
   const aria=DOWL[i]+' lunch: '+(L.label||'not set')+(lo?'. '+lo:'')+(out?'. Mark leftovers or change lunch.':'');
-  return `<button ${at} class="lunch d${i} ${L.kind==='empty'?'empty':''} ${L.kind==='out'?'out':''}${lo?' has-lo':''}" id="lb-${i}" data-act="${out?'outOpen':'lunchPick'}" data-i="${i}" data-m="l"${out?' aria-haspopup="dialog"':''} aria-label="${esc(aria)}">${lo?`<span>${esc(L.label)}</span><small class="outlo">${esc(lo)}</small>`:esc(L.label||'+ Add lunch')}</button>`;}
+  return `<button ${at} class="lunch d${i} ${L.kind==='empty'?'empty':''} ${L.kind==='out'?'out':''}${lo?' has-lo':''}" id="lb-${i}" data-act="${out?'extraOpen':'lunchPick'}" data-i="${i}" data-m="l"${out?' aria-haspopup="dialog"':''} aria-label="${esc(aria)}">${lo?`<span>${esc(L.label)}</span><small class="outlo">${esc(lo)}</small>`:esc(L.label||'+ Add lunch')}</button>`;}
 function leftoversStepper(w){const n=E.leftoversDays(w).length;
   return `<div class="tw-field"><span class="lab" id="lo-lab">Leftovers nights</span><span class="stepper" role="group" aria-labelledby="lo-lab">
     <button class="ibtn" id="lo-minus" data-act="loMinus" aria-label="Fewer leftovers nights" ${n?'':'disabled'}>−</button>
@@ -76,13 +76,16 @@ function leftoversStepper(w){const n=E.leftoversDays(w).length;
     <button class="ibtn" id="lo-plus" data-act="loPlus" aria-label="More leftovers nights" ${E.canAddLeftovers(w)?'':'disabled'}>+</button></span></div>`;}
 function countOptions(cur){return [0,1,2,3].map(n=>`<option value="${n}" ${cur===n?'selected':''}>${n}</option>`).join('');}
 function weekdayOptions(cur){return DOWL.map((d,i)=>`<option value="${i}" ${cur===i?'selected':''}>${d}</option>`).join('');}
+// An eating-out or leftovers-night card: clicking it opens the fridge-extra popover (restaurant leftovers /
+// something made), and a ticked box shows a small muted line ("Leftovers: …" / "Made: …").
+function extraCard(i,dn,menu,cls,meta,tail){const k=E.FRIDGE_EXTRA[dn.kind];const lo=E.mealExtraText(dn,'d');
+  return `<div class="dish ${cls}" draggable="true" data-drag-day="${i}" data-act="extraOpen" data-i="${i}" data-m="d"><div class="acts">${menu}</div><div class="dn"><span class="dn-t" id="oo-${i}" role="button" tabindex="0" data-act="extraOpen" data-i="${i}" data-m="d" aria-haspopup="dialog" aria-label="${DOWL[i]} dinner: ${esc(k.title.toLowerCase())}${lo?'. '+esc(lo):''}. ${esc(k.aria)}">${esc(k.title)}</span></div>${meta}${lo?`<div class="outlo">${esc(lo)}</div>`:''}${tail}</div>`;}
 function dinnerCard(w,i){
   const day=w.days[i];const dn=day.dinner;
   const menu=`<button class="ibtn" id="cm-${i}" data-act="cardMenu" data-i="${i}" aria-label="${DOWL[i]} dinner options">${I.dots}</button>`;
   if(day.away)return `<div class="dish out"><div class="dn"><span>Eating out</span></div><div class="meta">Away all day</div></div>`;
-  if(dn.kind==='out'){const lo=E.outLeftoversText(dn);
-    return `<div class="dish out" draggable="true" data-drag-day="${i}" data-act="outOpen" data-i="${i}" data-m="d"><div class="acts">${menu}</div><div class="dn"><span class="dn-t" id="oo-${i}" role="button" tabindex="0" data-act="outOpen" data-i="${i}" data-m="d" aria-haspopup="dialog" aria-label="${DOWL[i]} dinner: eating out${lo?'. '+esc(lo):''}. Mark leftovers brought home.">Eating out</span></div><div class="meta">No cooking tonight</div>${lo?`<div class="outlo">${esc(lo)}</div>`:''}</div>`;}
-  if(dn.kind==='leftovers')return `<div class="dish valve" draggable="true" data-drag-day="${i}"><div class="acts">${menu}</div><div class="dn"><span>Leftovers night</span></div><div class="lo none">Clear out the fridge</div></div>`;
+  if(dn.kind==='out')return extraCard(i,dn,menu,'out','<div class="meta">No cooking tonight</div>','');
+  if(dn.kind==='leftovers')return extraCard(i,dn,menu,'valve','','<div class="lo none">Clear out the fridge</div>');
   if(dn.kind!=='dish'||!dn.dish)return `<button class="add-dinner" id="din-pick-${i}" data-act="dinnerPick" data-i="${i}" aria-label="Add ${DOWL[i]} dinner"><span>+ Add dinner</span>${day.tryNew?'<small>New dish night</small>':''}</button>`;
   const d=disp(dn.dish);const name=dinnerTitle(dn);const rl=recipeShort(E.sourcesOf(d));
   return `<div class="dish meal ${d.isNew?'new':''} ${dn.locked?'locked':''}" draggable="true" data-drag-day="${i}" data-act="mealOpen" data-i="${i}">

@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {DOW,clone,uid,addDays,today,weekOf,daysBetween,S,changed,changedSoon,DEFAULT_CUISINES,MAX_VARIATIONS,VARIATION_MAX,OUT_NOTE_MAX}=E;
+const {DOW,clone,uid,addDays,today,weekOf,daysBetween,S,changed,changedSoon,DEFAULT_CUISINES,MAX_VARIATIONS,VARIATION_MAX,OUT_NOTE_MAX,FRIDGE_EXTRA}=E;
 /* ---------- domain ---------- */
 function dishList(){return Object.values(S.dishes).sort((a,b)=>a.name.localeCompare(b.name));}
 function r(d,p){return (d.ratings||{})[p]||null;}
@@ -212,19 +212,24 @@ function mergeDishes(fromId,toId,versionName){
   delete S.dishes[from.id];S.dishes[dish.id]=dish;changed();
   return m;
 }
-/* ---------- restaurant leftovers ----------
-   A lunch or dinner eaten out (kind "out", not an away day) may carry leftovers:true and an optional
-   leftoversNote ("Pad thai from Thai Basil"). Only the fridge sheet's Last week list uses them; never sent
-   to Claude. setDinner / setLunch replace the meal, so switching away from eating out drops them. */
-function outMeal(w,i,m){const d=w&&w.days&&w.days[i];if(!d||d.away)return null;const x=m==='l'?d.lunch:d.dinner;return x&&x.kind==='out'?x:null;}
-// {note} when that eaten-out meal brought leftovers home, else null.
-function outLeftovers(x){if(!x||x.kind!=='out'||x.leftovers!==true)return null;return {note:String(x.leftoversNote||'').trim().replace(/\s+/g,' ').slice(0,OUT_NOTE_MAX)};}
-// The card's line: "Leftovers: Pad thai from Thai Basil", or just "Leftovers".
-function outLeftoversText(x){const lo=outLeftovers(x);if(!lo)return '';return lo.note?'Leftovers: '+lo.note:'Leftovers';}
-// Ticking or unticking "Brought leftovers home" (one undo step). Unticking drops the note too.
-function setOutLeftovers(i,m,on){mutateWeek(S.weekId,w=>{const x=outMeal(w,i,m);if(!x)return;if(on)x.leftovers=true;else{delete x.leftovers;delete x.leftoversNote;}});}
+/* ---------- fridge extras: restaurant leftovers and leftovers-night extras ----------
+   A lunch or dinner eaten out may carry leftovers:true + leftoversNote ("Pad thai from Thai Basil"); a leftovers
+   night may carry made:true + madeNote ("Rice (made extra)"). FRIDGE_EXTRA (core) holds the field names and wording.
+   Not on away days. Only the card and the fridge sheet's Last week list use them; never sent to Claude.
+   setDinner / setLunch replace the meal, so changing the meal's kind drops them. */
+function extraKind(x,m){if(!x||!FRIDGE_EXTRA[x.kind])return null;if(m==='l'&&x.kind!=='out')return null;return FRIDGE_EXTRA[x.kind];}
+// The meal on day i (m: 'l' lunch, 'd' dinner) that can carry an extra, or null.
+function extraMeal(w,i,m){const d=w&&w.days&&w.days[i];if(!d||d.away)return null;const x=m==='l'?d.lunch:d.dinner;return extraKind(x,m)?x:null;}
+// {note, k} when the box is ticked on that meal, else null (k: its FRIDGE_EXTRA entry).
+function mealExtra(x,m){const k=extraKind(x,m);if(!k||x[k.flag]!==true)return null;return {k,note:String(x[k.note]||'').trim().replace(/\s+/g,' ').slice(0,OUT_NOTE_MAX)};}
+// The card's line: "Leftovers: Pad thai from Thai Basil" / "Made: Rice (made extra)", or "Leftovers" / "Made something".
+function mealExtraText(x,m){const e=mealExtra(x,m);if(!e)return '';return e.note?e.k.cardPre+e.note:e.k.card;}
+// The Last week line's text: "Out: Pad thai from Thai Basil", "Made: something".
+function mealExtraSheet(x,m){const e=mealExtra(x,m);return e?e.k.sheetPre+(e.note||e.k.sheetBare):'';}
+// Ticking or unticking the box (one undo step). Unticking drops the note too.
+function setMealExtra(i,m,on){mutateWeek(S.weekId,w=>{const x=extraMeal(w,i,m);if(!x)return;const k=extraKind(x,m);if(on)x[k.flag]=true;else{delete x[k.flag];delete x[k.note];}});}
 // Typing the note: saved as you go, grouped into one undo step per edit.
-function setOutLeftoversNote(i,m,v){quietWeek(S.weekId,w=>{const x=outMeal(w,i,m);if(!x||x.leftovers!==true)return;const t=String(v||'').slice(0,OUT_NOTE_MAX);if(t.trim())x.leftoversNote=t;else delete x.leftoversNote;});}
+function setMealExtraNote(i,m,v){quietWeek(S.weekId,w=>{const x=extraMeal(w,i,m);if(!x)return;const k=extraKind(x,m);if(x[k.flag]!==true)return;const t=String(v||'').slice(0,OUT_NOTE_MAX);if(t.trim())x[k.note]=t;else delete x[k.note];});}
 /* ---------- plan mutations ---------- */
 function setLunch(i,L){E.closePop();mutateWeek(S.weekId,w=>{w.days[i].lunch=L;});}
 function setDinner(i,dn){mutateWeek(S.weekId,w=>{const old=w.days[i].dinner;if(old.kind==='dish'&&old.dish&&dn.kind!=='dish')pushIdea(w,old.dish,old.variationId);if(old.kind==='dish'&&old.dish&&dn.kind==='dish'&&old.dish.name!==dn.dish.name)pushIdea(w,old.dish,old.variationId);w.days[i].dinner=Object.assign({locked:false},dn);});}
@@ -238,5 +243,5 @@ function addLeftovers(){const w=getWeek(S.weekId);if(!canAddLeftovers(w))return;
   setDinner(i,{kind:'leftovers'});}
 function removeLeftovers(){const ds=leftoversDays(getWeek(S.weekId));if(!ds.length)return;setDinner(ds[ds.length-1],{kind:'empty'});}
 function clearPrep(){mutateWeek(S.weekId,w=>{w.days.forEach(d=>{if(d.lunch&&d.lunch.kind==='prep')d.lunch={kind:'auto'};});w.lunchPrep=null;});}
-Object.assign(E,{outMeal,outLeftovers,outLeftoversText,setOutLeftovers,setOutLeftoversNote,variationsOf,cleanVarName,variationIn,dishVariation,dinnerVariation,dinnerTitle,ideaTitle,setVariation,addVariationAndPick,mergePlan,mergeDishes,MAX_LEFTOVERS,leftoversDays,leftoversEligible,pickLeftoversDay,canAddLeftovers,addLeftovers,removeLeftovers,newPerson,exampleName,people,cook,lunchGroup,cookOnlyLunch,breakfastPeople,personById,lunchScore,weekShape,isFamilyFav,setBreakfast,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,cuisineList,cookbookList,MAX_SOURCES,SOURCE_LABEL_MAX,normSource,sourcesOf,booksOf,usesBook,sourceText,sourcePart,sourcesText,sourceSearch,kitList,labelsOf,allLabels,skipSet,skippedBy,okThisWeek,canonLabel,lunchable,justMe,favCount,SC,snap,disp,lastCooked,lastFor,weight,pickWeighted,latestWeekBefore,newWeek,bk,getWeek,mutateWeek,quietWeek,saveSettings,saveDish,deleteDish,prevDinner,resolveLunch,hasDinners,weekRel,setLunch,setDinner,pushIdea,placeIdea,placeLib,swapDays,clearPrep});
+Object.assign(E,{extraKind,extraMeal,mealExtra,mealExtraText,mealExtraSheet,setMealExtra,setMealExtraNote,variationsOf,cleanVarName,variationIn,dishVariation,dinnerVariation,dinnerTitle,ideaTitle,setVariation,addVariationAndPick,mergePlan,mergeDishes,MAX_LEFTOVERS,leftoversDays,leftoversEligible,pickLeftoversDay,canAddLeftovers,addLeftovers,removeLeftovers,newPerson,exampleName,people,cook,lunchGroup,cookOnlyLunch,breakfastPeople,personById,lunchScore,weekShape,isFamilyFav,setBreakfast,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,cuisineList,cookbookList,MAX_SOURCES,SOURCE_LABEL_MAX,normSource,sourcesOf,booksOf,usesBook,sourceText,sourcePart,sourcesText,sourceSearch,kitList,labelsOf,allLabels,skipSet,skippedBy,okThisWeek,canonLabel,lunchable,justMe,favCount,SC,snap,disp,lastCooked,lastFor,weight,pickWeighted,latestWeekBefore,newWeek,bk,getWeek,mutateWeek,quietWeek,saveSettings,saveDish,deleteDish,prevDinner,resolveLunch,hasDinners,weekRel,setLunch,setDinner,pushIdea,placeIdea,placeLib,swapDays,clearPrep});
 })();

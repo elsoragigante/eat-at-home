@@ -337,14 +337,15 @@ function sheetRows(w){
     const lunch=d.away||L.kind==='out'?'Out':L.kind==='prep'?'Lunch prep: '+L.label:(L.label||'');
     return {day:DOWL[i],date:fmtDate(addDays(w.id,i)),lunch,din};});
 }
-// Last week's dinners cooked at home, plus restaurant leftovers, in day order (lunch before dinner):
-// [{day:"Thu Nov 5", name}], name "Out: Pad thai from Thai Basil" (or "Out: leftovers") for food brought home.
-// Skips leftovers nights, eating out without leftovers, away days, empty days and meals History marks the
-// other way (a dinner marked Out, an eating-out meal marked Home). Only a saved week counts.
+// Last week's dinners cooked at home, plus fridge extras, in day order (lunch before dinner):
+// [{day:"Thu Nov 5", name}]; restaurant leftovers are "Out: Pad thai from Thai Basil" (or "Out: leftovers"),
+// something made on a leftovers night "Made: Rice (made extra)" (or "Made: something"). Skips leftovers nights
+// and eating out without a ticked box, away days, empty days and meals History marks the other way (a dinner
+// marked Out, an eating-out meal marked Home). Only a saved week counts.
 function lastWeekDinners(w){
   const pid=addDays(w.id,-7);const p=S.weeks[pid];if(!p||!p.days)return [];const out=[];
   p.days.forEach((d,i)=>{if(!d||d.away)return;const day=DOW[i]+' '+fmtDate(addDays(pid,i));const ea=d.eaten||{};
-    const lo=m=>{const x=E.outLeftovers(m==='l'?d.lunch:d.dinner);if(x&&ea[m]!=='home')out.push({day,name:'Out: '+(x.note||'leftovers'),out:true});};
+    const lo=m=>{const x=m==='l'?d.lunch:d.dinner;const t=E.mealExtraSheet(x,m);if(t&&!(x.kind==='out'&&ea[m]==='home'))out.push({day,name:t,out:true});};
     lo('l');const dn=d.dinner;
     if(dn&&dn.kind==='dish'&&dn.dish&&ea.d!=='out')out.push({day,name:dinnerTitle(dn)});else lo('d');});
   return out;

@@ -45,6 +45,8 @@ const SECTIONS=[
 </ul>
 <h4>Restaurant leftovers</h4>
 <p>Brought food home from eating out? Click the <b>Eating out</b> dinner card (or an <b>Eating out</b> lunch), tick <b>Brought leftovers home</b> and, if you like, say what (“Pad thai from Thai Basil”). It saves as you go; each change is one undo step. The card then says “Leftovers: Pad thai from Thai Basil”, and next week’s fridge sheet lists it under <b>Last week</b> so you know how old it is. It works on past weeks too, so you can fix last week after the fact. <b>Change lunch</b> / <b>Change dinner</b> in the same box opens the usual list; switching the meal away from eating out drops the leftovers. Restaurant leftovers are never sent to Claude.</p>
+<h4>Made something on a leftovers night</h4>
+<p>Had to make something to go with the leftovers (rice for the jambalaya, noodles for the sauce), maybe extra for later? Click the <b>Leftovers night</b> card, tick <b>Made something</b> and, if you like, say what (“Rice (made extra)”). It works exactly like restaurant leftovers: it saves as you go, each change is one undo step, the card says “Made: Rice (made extra)” (or “Made something”), next week’s fridge sheet lists it under <b>Last week</b>, and it works on past weeks too. <b>Change dinner</b> opens the usual list; when the day stops being a leftovers night, the note is dropped. It’s never sent to Claude: add it to the week’s notes if you want the planner to know.</p>
 <h4>Meal details</h4>
 <p>Click a dinner card (anywhere but its buttons) to see the meal: cuisine, cook time, labels, everyone’s ratings, leftovers, notes, versions and every recipe. <b>Edit</b> opens the dish. Looking changes nothing.</p>
 <h4>Plan options</h4>
@@ -113,7 +115,7 @@ const SECTIONS=[
 <li>One column per day, with a <b>Lunch</b> row and a <b>Dinner</b> row.</li>
 <li>Each dinner shows its name, cook time (and start time, if you set a dinner time) and where the recipe lives. The Dinner row is about 2 inches tall, so short names leave blank space for notes.</li>
 <li>Breakfasts and Sunday lunch prep are small lines at the bottom.</li>
-<li><b>Last week</b>, in small gray type at the bottom right, lists the dinners you cooked the week before, one per line (“Thu Nov 5 · Spaghetti &amp; meat sauce”), so you can tell how old something in the fridge is. Restaurant leftovers you marked on an eating-out lunch or dinner are listed too, in day order (“Fri Dec 4 · Out: Pad thai from Thai Basil”, or “Out: leftovers” without a note). Leftovers nights, nights out without leftovers and dinners marked <b>Out</b> in History are left off; if there’s nothing to list, it’s not printed.</li>
+<li><b>Last week</b>, in small gray type at the bottom right, lists the dinners you cooked the week before, one per line (“Thu Nov 5 · Spaghetti &amp; meat sauce”), so you can tell how old something in the fridge is. Restaurant leftovers you marked on an eating-out lunch or dinner are listed too, in day order (“Fri Dec 4 · Out: Pad thai from Thai Basil”, or “Out: leftovers” without a note), and so is anything you made on a leftovers night (“Wed Dec 2 · Made: Rice (made extra)”, or “Made: something”). Leftovers nights without <b>Made something</b>, nights out without leftovers and dinners marked <b>Out</b> in History are left off; if there’s nothing to list, it’s not printed.</li>
 </ul>
 <p>If the gray cells print white, turn on <b>Print backgrounds</b> in the print dialog (Safari: click <b>Show Details</b>; Chrome: <b>More settings → Background graphics</b>).</p>`],
 
