@@ -41,7 +41,7 @@ function viewPlan(){
     <div class="wk-right">
     ${(w.skipLabels||[]).length?`<button class="note-chip" id="skip-chip" data-act="planOptions" aria-label="Skipping this week: ${esc(w.skipLabels.join(', '))}. Click to change."><span>Skipping ${esc(w.skipLabels.join(', '))}</span>${I.pencil}</button>`:''}
     ${(()=>{const hasNotes=!!(w.notes&&w.notes.trim());return `<button class="btn-ghost po-btn" id="po-btn" data-act="planOptions" aria-haspopup="dialog"${hasNotes?' aria-label="Plan options (this week has notes)"':''}>Plan options ${I.chev}${hasNotes?'<span class="po-dot" aria-hidden="true"></span>':''}</button>`;})()}
-    ${mode==='manual'?'':(S.busy?`<button class="btn-primary" disabled>${I.spin} ${esc(S.busy.label)}</button><button class="btn-ghost" data-act="stop">Stop</button>`:`<button class="btn-primary" data-act="generate">${I.refresh} ${hasDinners(w)?'Regenerate':'Generate week'}</button>`)}
+    ${mode==='manual'?'':(S.busy?`<button class="btn-primary" disabled>${I.spin} ${esc(S.busy.label)}</button><button class="btn-ghost" data-act="stop">Stop</button>`:`<button class="btn-primary" id="gen-btn" data-act="generate">${I.refresh} ${hasDinners(w)?'Regenerate':'Generate week'}</button>`)}
     </div></div>`;
   if(S.genMsg)h+=`<div class="gen-msg" role="status"><span>${esc(S.genMsg)}${S.genMsg.includes('app/config.js')?` <a href="${E.KEY_GUIDE}" target="_blank" rel="noopener">How to get a key</a>`:''}</span><button class="ibtn" data-act="dismissMsg" aria-label="Dismiss message">${I.x}</button></div>`;
   const lp=w.lunchPrep;
@@ -56,13 +56,19 @@ function viewPlan(){
     // across the week and every dinner card is the same height (plain grid placement; no subgrid).
     const at=row=>`style="grid-column:${i+1};grid-row:${row}"`;
     h+=`<div class="dh d${i} ${dt===t?'today':''}" ${at(1)}><span class="disp">${dayLabel(w.id,i)}</span><span class="dh-r">${d.away?'<span class="awaychip">Away</span>':d.tryNew?'<span class="newb">New night</span>':''}<button class="ibtn dm" id="dm-${i}" data-act="dayMenu" data-i="${i}" aria-label="${DOWL[i]} options">${I.dots}</button></span></div>
-      <button ${at(2)} class="lunch d${i} ${L.kind==='empty'?'empty':''} ${L.kind==='out'?'out':''}" id="lb-${i}" data-act="lunchPick" data-i="${i}" aria-label="${DOWL[i]} lunch: ${esc(L.label||'not set')}">${esc(L.label||'+ Add lunch')}</button>
+      ${lunchButton(w,i,L,at(2))}
       <div class="dcell d${i}" ${at(3)} data-drop="${i}">${dinnerCard(w,i)}</div>`;
   }
   h+=`</div></div>`;
   h+=tray(w,mode);
   return h;
 }
+// A day's lunch. Eating out (not an away day) opens the restaurant-leftovers popover instead of the picker,
+// and shows "Leftovers: …" underneath when they brought some home.
+function lunchButton(w,i,L,at){
+  const day=w.days[i];const out=L.kind==='out'&&!day.away;const lo=out?E.outLeftoversText(day.lunch):'';
+  const aria=DOWL[i]+' lunch: '+(L.label||'not set')+(lo?'. '+lo:'')+(out?'. Mark leftovers or change lunch.':'');
+  return `<button ${at} class="lunch d${i} ${L.kind==='empty'?'empty':''} ${L.kind==='out'?'out':''}${lo?' has-lo':''}" id="lb-${i}" data-act="${out?'outOpen':'lunchPick'}" data-i="${i}" data-m="l"${out?' aria-haspopup="dialog"':''} aria-label="${esc(aria)}">${lo?`<span>${esc(L.label)}</span><small class="outlo">${esc(lo)}</small>`:esc(L.label||'+ Add lunch')}</button>`;}
 function leftoversStepper(w){const n=E.leftoversDays(w).length;
   return `<div class="tw-field"><span class="lab" id="lo-lab">Leftovers nights</span><span class="stepper" role="group" aria-labelledby="lo-lab">
     <button class="ibtn" id="lo-minus" data-act="loMinus" aria-label="Fewer leftovers nights" ${n?'':'disabled'}>−</button>
@@ -74,7 +80,8 @@ function dinnerCard(w,i){
   const day=w.days[i];const dn=day.dinner;
   const menu=`<button class="ibtn" id="cm-${i}" data-act="cardMenu" data-i="${i}" aria-label="${DOWL[i]} dinner options">${I.dots}</button>`;
   if(day.away)return `<div class="dish out"><div class="dn"><span>Eating out</span></div><div class="meta">Away all day</div></div>`;
-  if(dn.kind==='out')return `<div class="dish out" draggable="true" data-drag-day="${i}"><div class="acts">${menu}</div><div class="dn"><span>Eating out</span></div><div class="meta">No cooking tonight</div></div>`;
+  if(dn.kind==='out'){const lo=E.outLeftoversText(dn);
+    return `<div class="dish out" draggable="true" data-drag-day="${i}" data-act="outOpen" data-i="${i}" data-m="d"><div class="acts">${menu}</div><div class="dn"><span class="dn-t" id="oo-${i}" role="button" tabindex="0" data-act="outOpen" data-i="${i}" data-m="d" aria-haspopup="dialog" aria-label="${DOWL[i]} dinner: eating out${lo?'. '+esc(lo):''}. Mark leftovers brought home.">Eating out</span></div><div class="meta">No cooking tonight</div>${lo?`<div class="outlo">${esc(lo)}</div>`:''}</div>`;}
   if(dn.kind==='leftovers')return `<div class="dish valve" draggable="true" data-drag-day="${i}"><div class="acts">${menu}</div><div class="dn"><span>Leftovers night</span></div><div class="lo none">Clear out the fridge</div></div>`;
   if(dn.kind!=='dish'||!dn.dish)return `<button class="add-dinner" id="din-pick-${i}" data-act="dinnerPick" data-i="${i}" aria-label="Add ${DOWL[i]} dinner"><span>+ Add dinner</span>${day.tryNew?'<small>New dish night</small>':''}</button>`;
   const d=disp(dn.dish);const name=dinnerTitle(dn);const rl=recipeShort(E.sourcesOf(d));

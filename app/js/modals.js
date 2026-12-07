@@ -337,13 +337,17 @@ function sheetRows(w){
     const lunch=d.away||L.kind==='out'?'Out':L.kind==='prep'?'Lunch prep: '+L.label:(L.label||'');
     return {day:DOWL[i],date:fmtDate(addDays(w.id,i)),lunch,din};});
 }
-// Last week's dinners cooked at home, in day order: [{day:"Thu Nov 5", name}]. Skips leftovers nights,
-// eating out, away days, empty days and dinners marked Out in History. Only a saved week counts.
+// Last week's dinners cooked at home, plus restaurant leftovers, in day order (lunch before dinner):
+// [{day:"Thu Nov 5", name}], name "Out: Pad thai from Thai Basil" (or "Out: leftovers") for food brought home.
+// Skips leftovers nights, eating out without leftovers, away days, empty days and meals History marks the
+// other way (a dinner marked Out, an eating-out meal marked Home). Only a saved week counts.
 function lastWeekDinners(w){
-  const pid=addDays(w.id,-7);const p=S.weeks[pid];if(!p||!p.days)return [];
-  return p.days.map((d,i)=>{const dn=d.dinner;
-    if(d.away||!dn||dn.kind!=='dish'||!dn.dish||(d.eaten||{}).d==='out')return null;
-    return {day:DOW[i]+' '+fmtDate(addDays(pid,i)),name:dinnerTitle(dn)};}).filter(Boolean);
+  const pid=addDays(w.id,-7);const p=S.weeks[pid];if(!p||!p.days)return [];const out=[];
+  p.days.forEach((d,i)=>{if(!d||d.away)return;const day=DOW[i]+' '+fmtDate(addDays(pid,i));const ea=d.eaten||{};
+    const lo=m=>{const x=E.outLeftovers(m==='l'?d.lunch:d.dinner);if(x&&ea[m]!=='home')out.push({day,name:'Out: '+(x.note||'leftovers'),out:true});};
+    lo('l');const dn=d.dinner;
+    if(dn&&dn.kind==='dish'&&dn.dish&&ea.d!=='out')out.push({day,name:dinnerTitle(dn)});else lo('d');});
+  return out;
 }
 function sheetBody(w){
   const rows=sheetRows(w);const last=lastWeekDinners(w);const lp=w.lunchPrep;const b=bk(w);const c=cook();
@@ -353,7 +357,7 @@ function sheetBody(w){
   <div class="sh-grid"><div class="sh-c sh-lab"></div>${rows.map(r=>`<div class="sh-c sh-day">${esc(r.day)}<span>${esc(r.date)}</span></div>`).join('')}
   <div class="sh-c sh-lab">Lunch</div>${rows.map(r=>`<div class="sh-c sh-lunch">${esc(r.lunch)}</div>`).join('')}
   <div class="sh-c sh-lab">Dinner</div>${rows.map(r=>`<div class="sh-c sh-din${r.din.dish?'':' sh-plain'}">${r.din.name?`<div class="sh-name">${esc(r.din.name)}</div>`:''}${r.din.time?`<div class="sh-time">${esc(r.din.time)}</div>`:''}${r.din.src?`<div class="sh-src">${esc(r.din.src)}</div>`:''}${r.din.note?`<div class="sh-time">${esc(r.din.note)}</div>`:''}</div>`).join('')}</div>
-  ${items.length||last.length?`<div class="sh-foot">${items.length?`<ul class="sh-notes">${items.join('')}</ul>`:'<span></span>'}${last.length?`<div class="sh-last"><div class="sh-last-h">Last week</div>${last.map(x=>`<div class="sh-last-i">${esc(x.day)} · ${esc(x.name)}</div>`).join('')}</div>`:''}</div>`:''}</div>`;
+  ${items.length||last.length?`<div class="sh-foot">${items.length?`<ul class="sh-notes">${items.join('')}</ul>`:'<span></span>'}${last.length?`<div class="sh-last"><div class="sh-last-h">Last week</div>${last.map(x=>`<div class="sh-last-i${x.out?' sh-last-out':''}">${esc(x.day)} · ${esc(x.name)}</div>`).join('')}</div>`:''}</div>`:''}</div>`;
 }
 Object.assign(E,{variationsField,draftVariations,openMerge,mergeItems,mergeInfo,mergeHtml,mergeRefresh,mergeDo,SRC_KINDS,srcRow,recipeRow,addPendingBook,recipeField,normalizeUrl,draftSources,openDishForm,renderModal,closeModal,confirmBox,addPendingLabels,renderLists,eachWeekSkip,renameIn,listSave,saveDishForm,effortMinutes,dinnerMinutes,clockText,timeLine,sheetRows,lastWeekDinners,sheetBody,openMeal,mealHtml,mealEdit,aiDebugAsk,aiDebugSend,aiDebugCopy});
 })();

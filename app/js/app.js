@@ -39,11 +39,19 @@ const A={
     Object.values(S.dishes).forEach(d=>{if(labelsOf(d).some(l=>l.toLowerCase()===name.toLowerCase())){const nd=clone(d);nd.labels=labelsOf(d).filter(l=>l.toLowerCase()!==name.toLowerCase());nd.updated=Date.now();saveDish(nd);}});
     eachWeekSkip(sk=>sk.filter(x=>x.toLowerCase()!==name.toLowerCase()));
     m.confirm=null;renderModal();render();toast('Removed label '+name);},
-  generate:()=>generate(),
+  // A past week (its Saturday is before today) asks first: Cancel changes and sends nothing.
+  generate:()=>{if(S.busy)return;if(addDays(S.weekId,6)>=E.today()){generate();return;}
+    E.confirmBox({title:'Replace a past week?',body:'This week is over. Replace it with a new plan?',yes:'Replace',danger:true,onYes:()=>generate(),
+      onNo:()=>{const b=document.getElementById('gen-btn');b&&b.focus({preventScroll:true});}});},
   stop:()=>{S.busy&&S.busy.ctl.abort();},
   moreIdeas:()=>moreIdeas(),
   lock:el=>mutateWeek(S.weekId,w=>{const dn=w.days[+el.dataset.i].dinner;dn.locked=!dn.locked;}),
   lunchPick:el=>openPop(el,'lunch',{i:+el.dataset.i}),
+  // An eating-out lunch or dinner: the restaurant-leftovers popover (not right after a drag, not from the card's buttons).
+  outOpen:el=>{if(Date.now()-dragEndAt<350)return;const i=+el.dataset.i,m=el.dataset.m==='l'?'l':'d';
+    const a=document.getElementById(m==='l'?'lb-'+i:'oo-'+i)||el;openPop(a,'outlo',{i,m});},
+  // "Change lunch / dinner" from that popover: the usual picker, at the same place.
+  outChange:()=>{const d=S.pop&&S.pop.data;if(!d)return;const a=document.getElementById(d.m==='l'?'lb-'+d.i:'oo-'+d.i);S.pop=null;openPop(a||document.body,d.m==='l'?'lunch':'dinner',{i:d.i});},
   dinnerPick:el=>openPop(el,'dinner',{i:+el.dataset.i}),
   ideaPlace:el=>{const k=+el.dataset.k;const w=getWeek(S.weekId);const it=w.ideas[k];if(!it)return;openPop(el,'place',{item:Object.assign({},disp(it),{name:E.ideaTitle(it)}),place:i=>placeIdea(k,i)});},
   ideasToggle:()=>{const open=!E.ideasOpen();lsSet('eah-ideas-open',open?'1':'0');render();},
@@ -154,6 +162,7 @@ document.addEventListener('input',e=>{
   if(t.matches('[data-popq]')){S.popQ=t.value;const l=document.getElementById('pop-list');if(l)l.innerHTML=popList();return;}
   const k=t.dataset.input;
   if(k==='notepad'){S.settings.notepad=t.value;changedSoon({undo:false});E.updateNotepadDot();return;}
+  if(k==='outLoNote'&&S.pop&&S.pop.type==='outlo'){E.setOutLeftoversNote(S.pop.data.i,S.pop.data.m,t.value);E.render();return;}
   if(k==='notes')quietWeek(S.weekId,w=>{w.notes=t.value;});
   else if(k==='bk')quietWeek(S.weekId,w=>{setBreakfast(w,t.dataset.p,t.value);});
   else if(t.dataset.pinput){const p=personById(t.dataset.pid);if(p&&(t.dataset.pinput!=='name'||t.value.trim())){p[t.dataset.pinput]=t.dataset.pinput==='name'?t.value.trim().slice(0,40):t.value;changedSoon();}}
@@ -172,6 +181,8 @@ document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.change==='genMode'){S.settings.genMode=t.value;saveSettings();render();return;}
   if(t.dataset.change==='showHistory'){S.settings.showHistory=t.checked;saveSettings();render();return;}
+  if(t.dataset.change==='outLo'&&S.pop&&S.pop.type==='outlo'){E.setOutLeftovers(S.pop.data.i,S.pop.data.m,t.checked);renderPop();
+    const f=document.getElementById(t.checked?'ol-note':'ol-on');f&&f.focus({preventScroll:true});return;}
   if(t.dataset.change==='aiDebug'){E.setAiDebug(t.checked);render();return;}   // this browser only: not a data change
   if(t.dataset.pchange){const p=personById(t.dataset.pid);if(!p)return;const k=t.dataset.pchange;
     if(k==='cook')people().forEach(x=>{x.isCook=x.id===p.id;});else p[k]=t.checked;

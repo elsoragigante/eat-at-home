@@ -8,6 +8,8 @@ const DEFAULT_CUISINES=['American','Tex-Mex','Asian-American','Other'];
 const EFFORTS=['15 min','30 min','45 min','1 hr','1.5 hr','2+ hr','Slow cooker','Instant Pot'];
 // Variations: versions of a dish the family has made, each just a name.
 const MAX_VARIATIONS=12,VARIATION_MAX=60;
+// Restaurant leftovers: the note on a meal eaten out ("Pad thai from Thai Basil").
+const OUT_NOTE_MAX=60;
 const DOW=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
 const DOWL=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 const MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
@@ -72,5 +74,5 @@ const modalLayer=document.getElementById('modal-layer');
 function applyTheme(id){const t=THEMES.find(x=>x.id===id)||THEMES[0];const root=document.documentElement;Object.keys(t.v).forEach(k=>root.style.setProperty('--'+k,t.v[k]));}
 /* ---------- toast ---------- */
 let toastT;function toast(msg){const t=document.getElementById('toast');t.textContent=msg;t.hidden=false;clearTimeout(toastT);toastT=setTimeout(()=>{t.hidden=true;},2600);}
-Object.assign(E,{RATE,RATE_LABEL,DEFAULT_CUISINES,EFFORTS,MAX_VARIATIONS,VARIATION_MAX,DOW,DOWL,MON,DARK_BAR,THEMES,I,esc,uid,clone,pad,ymd,parse,addDays,today,weekOf,daysBetween,fmtDate,defaultWeekId,fmtRange,dayLabel,lsGet,lsSet,S,main,popLayer,modalLayer,applyTheme,toast});
+Object.assign(E,{RATE,RATE_LABEL,DEFAULT_CUISINES,EFFORTS,MAX_VARIATIONS,VARIATION_MAX,OUT_NOTE_MAX,DOW,DOWL,MON,DARK_BAR,THEMES,I,esc,uid,clone,pad,ymd,parse,addDays,today,weekOf,daysBetween,fmtDate,defaultWeekId,fmtRange,dayLabel,lsGet,lsSet,S,main,popLayer,modalLayer,applyTheme,toast});
 })();

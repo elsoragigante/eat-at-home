@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {S,lsGet,lsSet,applyTheme,DEFAULT_CUISINES,MAX_VARIATIONS,VARIATION_MAX}=E;
+const {S,lsGet,lsSet,applyTheme,DEFAULT_CUISINES,MAX_VARIATIONS,VARIATION_MAX,OUT_NOTE_MAX}=E;
 /* ---------- data: browser working copy + downloaded data files ----------
    Every change goes to localStorage at once (the working copy): that's the live data.
    "Open data file…" reads a file with <input type=file>; "Download data file" saves a copy.
@@ -133,13 +133,17 @@ function migrateSources(o,always){if(!o||typeof o!=='object')return;
   delete o.source;}
 // dish.variations (v4): library dishes always have the list; names trimmed, at most MAX_VARIATIONS.
 function migrateVariations(d){const out=[];(Array.isArray(d.variations)?d.variations:[]).forEach(v=>{if(!v||typeof v!=='object')return;const n=String(v.name||'').trim().replace(/\s+/g,' ').slice(0,VARIATION_MAX);if(n&&out.length<MAX_VARIATIONS&&!out.some(x=>x.name.toLowerCase()===n.toLowerCase()))out.push({id:String(v.id||E.uid()),name:n});});d.variations=out;}
+// Restaurant leftovers live only on a meal eaten out: leftovers:true and an optional short note.
+function cleanOutLeftovers(x){if(!x||typeof x!=='object')return;
+  if(x.kind!=='out'||x.leftovers!==true){delete x.leftovers;delete x.leftoversNote;return;}
+  const n=typeof x.leftoversNote==='string'?x.leftoversNote.slice(0,OUT_NOTE_MAX):'';if(n.trim())x.leftoversNote=n;else delete x.leftoversNote;}
 function load(data){
   S.settings=Object.assign({theme:'denim',genMode:'ai',rules:[]},data.settings||{});
   migrateWeekShape(S.settings);
   if(!Array.isArray(S.settings.cookbooks))S.settings.cookbooks=[];
   if(typeof S.settings.notepad!=='string')S.settings.notepad='';   // older files: an empty notepad
   S.dishes={};(data.dishes||[]).forEach(d=>{if(d&&d.id){migrateSources(d,true);migrateVariations(d);S.dishes[d.id]=d;}});
-  S.weeks={};(data.weeks||[]).forEach(w=>{if(w&&w.id){(w.days||[]).forEach(day=>{if(day&&day.dinner&&day.dinner.dish)migrateSources(day.dinner.dish,false);});(w.ideas||[]).forEach(x=>migrateSources(x,false));S.weeks[w.id]=w;}});
+  S.weeks={};(data.weeks||[]).forEach(w=>{if(w&&w.id){(w.days||[]).forEach(day=>{if(day&&day.dinner&&day.dinner.dish)migrateSources(day.dinner.dish,false);if(day){cleanOutLeftovers(day.dinner);cleanOutLeftovers(day.lunch);}});(w.ideas||[]).forEach(x=>migrateSources(x,false));S.weeks[w.id]=w;}});
   S.drafts={};
   applyTheme(S.settings.theme);lsSet('eah-theme',S.settings.theme);
 }
