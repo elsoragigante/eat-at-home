@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {DOWL,clone,addDays,daysBetween,fmtDate,fmtRange,S,dishList,r,forDinner,noOnes,eligibleDinner,cuisineList,labelsOf,allLabels,skipSet,okThisWeek,snap,disp,lastCooked,lastFor,weight,pickWeighted,getWeek,mutateWeek,people,weekShape,DEFAULT_CUISINES,variationsOf,dinnerTitle,hasDinners}=E;
+const {DOWL,clone,addDays,daysBetween,fmtDate,fmtRange,S,dishList,r,forDinner,noOnes,eligibleDinner,cuisineList,labelsOf,allLabels,skipSet,okThisWeek,snap,disp,lastCooked,lastFor,weight,pickWeighted,getWeek,mutateWeek,people,weekShape,DEFAULT_CUISINES,variationsOf,dinnerTitle,isGenerated}=E;
 /* ---------- generation ---------- */
 // Everything Claude is told about the family comes from settings: people, cooking, cuisines, rules.
 function cookTime(){return String((S.settings.cooking&&S.settings.cooking.cookTime)||'').trim();}
@@ -132,7 +132,7 @@ async function generate(){
   const targets=[];w.days.forEach((d,i)=>{if(!d.away&&!d.dinner.locked&&(d.dinner.kind==='dish'||d.dinner.kind==='empty'))targets.push(i);});
   if(!targets.length){S.genMsg='Every dinner is locked or already set. Unlock a day or clear it to regenerate.';E.render();return;}
   const newDays=targets.filter(i=>w.newMode==='all'||w.days[i].tryNew);
-  const action=hasDinners(w)?'Regenerate':'Generate week';const before=S.genMsg;
+  const action=isGenerated(w)?'Regenerate':'Generate week';const before=S.genMsg;
   const ctl=new AbortController();S.busy={label:'Planning…',ctl};S.genMsg='';E.render();
   let result,note='';
   try{

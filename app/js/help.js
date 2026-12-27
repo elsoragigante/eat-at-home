@@ -33,7 +33,7 @@ const SECTIONS=[
 ['plan','Planning a week',`
 <p>The <b>Plan</b> page shows one week, Sunday to Saturday, with a lunch row over a dinner row. The arrows beside the title move a week at a time; <b>Today</b> (shown when you’re on another week) jumps back.</p>
 <h4>Generate and Regenerate</h4>
-<p><b>Generate week</b> fills the empty dinners. Once a week has dinners, the button says <b>Regenerate</b> and replaces them. Locked dinners, leftovers nights, eating-out nights and days marked away always stay put. <b>Stop</b> cancels a plan that’s still coming.</p>
+<p><b>Generate week</b> plans the week’s dinners. Once you’ve generated a week, the button says <b>Regenerate</b> and plans it again. Both replace any dinner that isn’t locked, so lock the ones you added yourself to keep them. Locked dinners, leftovers nights, eating-out nights and days marked away always stay put. <b>Stop</b> cancels a plan that’s still coming.</p>
 <p>On a <b>past week</b> (one whose Saturday has gone by), Generate and Regenerate ask first: “This week is over. Replace it with a new plan?” <b>Cancel</b> leaves the week exactly as it is. Changing one day of a past week never asks.</p>
 <h4>Changing one dinner</h4>
 <ul>

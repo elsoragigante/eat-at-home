@@ -1,7 +1,7 @@
 (function(){
 'use strict';
 const E=window.EAH;
-const {RATE_LABEL,DOW,DOWL,THEMES,I,esc,addDays,today,fmtDate,defaultWeekId,fmtRange,dayLabel,S,main,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,labelsOf,allLabels,okThisWeek,justMe,favCount,disp,lastCooked,lastFor,weight,bk,getWeek,resolveLunch,hasDinners,weekRel,people,cook,cookOnlyLunch,breakfastPeople,isFamilyFav,weekShape,variationsOf,dinnerVariation,dinnerTitle,ideaTitle,weekOf,lsGet}=E;
+const {RATE_LABEL,DOW,DOWL,THEMES,I,esc,addDays,today,fmtDate,defaultWeekId,fmtRange,dayLabel,S,main,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,labelsOf,allLabels,okThisWeek,justMe,favCount,disp,lastCooked,lastFor,weight,bk,getWeek,resolveLunch,isGenerated,weekRel,people,cook,cookOnlyLunch,breakfastPeople,isFamilyFav,weekShape,variationsOf,dinnerVariation,dinnerTitle,ideaTitle,weekOf,lsGet}=E;
 /* ---------- render ---------- */
 // settings.showHistory: only an explicit false hides the tab (older data files don't have it).
 function historyShown(){return S.settings.showHistory!==false;}
@@ -41,7 +41,7 @@ function viewPlan(){
     <div class="wk-right">
     ${(w.skipLabels||[]).length?`<button class="note-chip" id="skip-chip" data-act="planOptions" aria-label="Skipping this week: ${esc(w.skipLabels.join(', '))}. Click to change."><span>Skipping ${esc(w.skipLabels.join(', '))}</span>${I.pencil}</button>`:''}
     ${(()=>{const hasNotes=!!(w.notes&&w.notes.trim());return `<button class="btn-ghost po-btn" id="po-btn" data-act="planOptions" aria-haspopup="dialog"${hasNotes?' aria-label="Plan options (this week has notes)"':''}>Plan options ${I.chev}${hasNotes?'<span class="po-dot" aria-hidden="true"></span>':''}</button>`;})()}
-    ${mode==='manual'?'':(S.busy?`<button class="btn-primary" disabled>${I.spin} ${esc(S.busy.label)}</button><button class="btn-ghost" data-act="stop">Stop</button>`:`<button class="btn-primary" id="gen-btn" data-act="generate">${I.refresh} ${hasDinners(w)?'Regenerate':'Generate week'}</button>`)}
+    ${mode==='manual'?'':(S.busy?`<button class="btn-primary" disabled>${I.spin} ${esc(S.busy.label)}</button><button class="btn-ghost" data-act="stop">Stop</button>`:`<button class="btn-primary" id="gen-btn" data-act="generate">${I.refresh} ${isGenerated(w)?'Regenerate':'Generate week'}</button>`)}
     </div></div>`;
   if(S.genMsg)h+=`<div class="gen-msg" role="status"><span>${esc(S.genMsg)}${S.genMsg.includes('app/config.js')?` <a href="${E.KEY_GUIDE}" target="_blank" rel="noopener">How to get a key</a>`:''}</span><button class="ibtn" data-act="dismissMsg" aria-label="Dismiss message">${I.x}</button></div>`;
   const lp=w.lunchPrep;
