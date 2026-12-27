@@ -144,6 +144,8 @@ function resolveLunch(w,i){
   return {label:'',src:'pick a quick lunch',kind:'empty'};
 }
 function hasDinners(w){return w.days.some(d=>d.dinner.kind==='dish');}
+// The planner has filled this week (generate() stamps generatedAt) and it still has dinners. Dinners added by hand don't count.
+function isGenerated(w){return !!w.generatedAt&&hasDinners(w);}
 function weekRel(id){const cur=weekOf(today());if(id===cur)return 'This week';if(id===addDays(cur,7))return 'Next week';if(id<cur)return 'Past week';return 'Upcoming';}
 /* ---------- variations ----------
    A dish's versions ("penne", "roasted potatoes + asparagus"): just names with ids, on the library dish.
@@ -243,5 +245,5 @@ function addLeftovers(){const w=getWeek(S.weekId);if(!canAddLeftovers(w))return;
   setDinner(i,{kind:'leftovers'});}
 function removeLeftovers(){const ds=leftoversDays(getWeek(S.weekId));if(!ds.length)return;setDinner(ds[ds.length-1],{kind:'empty'});}
 function clearPrep(){mutateWeek(S.weekId,w=>{w.days.forEach(d=>{if(d.lunch&&d.lunch.kind==='prep')d.lunch={kind:'auto'};});w.lunchPrep=null;});}
-Object.assign(E,{extraKind,extraMeal,mealExtra,mealExtraText,mealExtraSheet,setMealExtra,setMealExtraNote,variationsOf,cleanVarName,variationIn,dishVariation,dinnerVariation,dinnerTitle,ideaTitle,setVariation,addVariationAndPick,mergePlan,mergeDishes,MAX_LEFTOVERS,leftoversDays,leftoversEligible,pickLeftoversDay,canAddLeftovers,addLeftovers,removeLeftovers,newPerson,exampleName,people,cook,lunchGroup,cookOnlyLunch,breakfastPeople,personById,lunchScore,weekShape,isFamilyFav,setBreakfast,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,cuisineList,cookbookList,MAX_SOURCES,SOURCE_LABEL_MAX,normSource,sourcesOf,booksOf,usesBook,sourceText,sourcePart,sourcesText,sourceSearch,kitList,labelsOf,allLabels,skipSet,skippedBy,okThisWeek,canonLabel,lunchable,justMe,favCount,SC,snap,disp,lastCooked,lastFor,weight,pickWeighted,latestWeekBefore,newWeek,bk,getWeek,mutateWeek,quietWeek,saveSettings,saveDish,deleteDish,prevDinner,resolveLunch,hasDinners,weekRel,setLunch,setDinner,pushIdea,placeIdea,placeLib,swapDays,clearPrep});
+Object.assign(E,{extraKind,extraMeal,mealExtra,mealExtraText,mealExtraSheet,setMealExtra,setMealExtraNote,variationsOf,cleanVarName,variationIn,dishVariation,dinnerVariation,dinnerTitle,ideaTitle,setVariation,addVariationAndPick,mergePlan,mergeDishes,MAX_LEFTOVERS,leftoversDays,leftoversEligible,pickLeftoversDay,canAddLeftovers,addLeftovers,removeLeftovers,newPerson,exampleName,people,cook,lunchGroup,cookOnlyLunch,breakfastPeople,personById,lunchScore,weekShape,isFamilyFav,setBreakfast,dishList,r,forDinner,forLunch,noOnes,eligibleDinner,cuisineList,cookbookList,MAX_SOURCES,SOURCE_LABEL_MAX,normSource,sourcesOf,booksOf,usesBook,sourceText,sourcePart,sourcesText,sourceSearch,kitList,labelsOf,allLabels,skipSet,skippedBy,okThisWeek,canonLabel,lunchable,justMe,favCount,SC,snap,disp,lastCooked,lastFor,weight,pickWeighted,latestWeekBefore,newWeek,bk,getWeek,mutateWeek,quietWeek,saveSettings,saveDish,deleteDish,prevDinner,resolveLunch,hasDinners,isGenerated,weekRel,setLunch,setDinner,pushIdea,placeIdea,placeLib,swapDays,clearPrep});
 })();
